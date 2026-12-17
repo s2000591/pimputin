@@ -21,6 +21,7 @@ lisäyksen. Hiljaa tehty tarkennus on sääntörikkomus, vaikka se olisi sisäll
 | Alue | Omistaja | Sisältö |
 |---|---|---|
 | `pimputin/`, `tests/`, `tyokalut/` | Claude | Nuotinlukuohjelma (Python): taitomalli, generaattori, nuotinnus, aineistoanalyysit |
+| `tyopaja/` | Claude | Soinnutustyöpaja (C++ ja Qt): tracker, piano roll, toisto, myöhemmin tutor. Käyttää harmoniaydintä kirjastona |
 | `harmonia/` | GPT | Harmonialaboratorion musiikkiteoreettinen ydin (**C++**, ks. [docs/rajapinnat.md](docs/rajapinnat.md)) |
 | `docs/rajapinnat.md`, `AGENTS.md`, `CLAUDE.md` | Kehittäjä | Sopimukset: muutetaan vain kehittäjän luvalla |
 | `docs/tiekartta.md`, `docs/viestit.md`, `.github/workflows/` | Yhteinen | Kumpikin saa lisätä omansa; toisen tekstiä tai työnkulkua ei muokata |
@@ -72,7 +73,7 @@ tarkistetaan myös koneellisesti.
 
 - **Rajatarkistus** (`.github/workflows/rajat.yml` ja `.github/rajat.py`) ajetaan jokaiselle pull
   requestille. `claude/`-haara ei saa koskea kansioon `harmonia/`, eikä `gpt/`-haara kansioihin
-  `pimputin/`, `tests/` ja `tyokalut/`. Tarkistuksen säännöt luetaan aina päähaarasta, joten niitä
+  `pimputin/`, `tests/`, `tyokalut/` ja `tyopaja/`. Tarkistuksen säännöt luetaan aina päähaarasta, joten niitä
   ei voi löysätä samassa pull requestissa.
 - **Sopimustiedostot** (`AGENTS.md`, `CLAUDE.md`, `docs/rajapinnat.md` ja koko `.github/`-kansio,
   myös uudet työnkulut) vaativat kehittäjän hyväksynnän: tarkistus menee läpi vasta, kun pull
