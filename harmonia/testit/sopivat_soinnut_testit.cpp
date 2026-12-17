@@ -158,9 +158,9 @@ int main() {
         c_eg->pisteet>cmaj7_eg->pisteet && em_eg->pisteet>cmaj7_eg->pisteet &&
         c_eg->pisteet>g13_eg->pisteet,"kolmisoinnut eivät huku laajennuksiin");
     tarkista(eg_tulos.ehdotukset.size()<odotettu,"oletuksena osumattomat pois");
-    for (const auto& e : eg_tulos.ehdotukset) {
+    for (const auto& ehdotus : eg_tulos.ehdotukset) {
         bool osuma=false;
-        for (const auto& rooli : e.roolit) if (rooli.sointuaste) osuma=true;
+        for (const auto& rooli : ehdotus.roolit) if (rooli.sointuaste) osuma=true;
         tarkista(osuma,"vähintään yksi soiva yhteinen sävel");
     }
     const std::vector<Nuotti> d_melodia{n("D5",m(0),m(1))};
