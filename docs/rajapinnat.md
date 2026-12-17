@@ -34,6 +34,11 @@ kuvattujen tietorakenteiden ja funktioiden kautta.
 3. **Kirjoitusasu säilyy.** Gis ja As ovat eri säveliä alusta loppuun. MIDI-numero lasketaan
    sävelestä, ei koskaan toisin päin ilman sävellajia.
 4. **Epävarmuus näkyy.** Analyysi palauttaa vaihtoehdot järjestyksessä, ei yhtä totuutta.
+   Jokaisen vaihtoehdon mukana tulevat **perustelut**: mitkä tekijät nostivat sen sijoitusta ja
+   kuinka paljon. Tutor selittää niiden pohjalta eikä joudu arvaamaan.
+6. **Tyyli on dataa, ei koodiin kirjoitettu oletus.** Klassinen funktioharmonia on yksi tyyli
+   muiden joukossa. Ytimen pitää toimia myös modaalisessa, kokeellisessa ja ei-funktionaalisessa
+   harmoniassa, joten mikään funktio ei oleta toonikaa, dominanttia tai terssirakenteisia sointuja.
 5. **Ajat ovat neljäsosia murtolukuina** (oma pieni `Murtoluku`: osoittaja ja nimittäjä,
    supistettuna): neljäsosa = 1, kahdeksasosa = 1/2, trioli = 1/3. JSON:ssa tekstinä (`"3/2"`).
    Pimputin käyttää liukulukuja; muunnos tehdään rajalla.
@@ -138,8 +143,37 @@ Tarkistimen löytö. Tutor selittää näitä, joten ne ovat koneluettavia, eiv�
 ### Analyysi
 Yhden soinnun tulkinta sävellajissa: `sointu`, `savellaji`, `aste` (`"V7/V"`, `"bVI"`, `"iv"`),
 `funktio` (`"toonika"`, `"subdominantti"`, `"dominantti"`, `"välidominantti"`, `"lainasointu"`,
-`"kromaattinen"`), `varmuus` (0–1) ja `perustelu` (lyhyt avainsana, ei proosaa). Funktiot
-palauttavat aina **listan vaihtoehtoja** varmimmasta alkaen.
+`"kromaattinen"`, `"ei funktiota"`), `varmuus` (0–1) ja `perustelut`. Funktiot palauttavat aina
+**listan vaihtoehtoja** varmimmasta alkaen.
+
+`funktio` on valinnainen kerros: ei-funktionaalisessa harmoniassa se on `"ei funktiota"`, ja
+sointua kuvataan suhteella edelliseen (`perusliike`: perussävelten väli, `yhteiset_savelet`,
+`aanenkuljetus`: äänten yhteenlaskettu liike puolisävelinä).
+
+### Perustelu
+Miksi vaihtoehto sai sijoituksensa. Sama rakenne `Analyysi`ssa, `sopivat_soinnut`in ja
+`soinnuta`n tuloksissa.
+
+| Kenttä | Sisältö |
+|---|---|
+| `tekija` | koneluettava avainsana: `"melodian sävel on soinnun terssi"`, `"kvinttisuhde edelliseen"`, `"johtosävel purkautuu"`, `"sävellajin ulkopuolinen sävel"` … |
+| `paino` | kuinka paljon tekijä nosti (+) tai laski (−) sijoitusta |
+
+### Tyyli
+Nimetty joukko sääntöjä ja mieltymyksiä: mitkä tarkistukset ovat päällä ja millä vakavuudella,
+mikä sointusanasto on käytössä ja miten ehdotuksia painotetaan. Tyyli annetaan funktioille
+datana (JSON), joten uuden tyylin lisääminen ei vaadi muutoksia ytimen koodiin. Valmiina
+esimerkiksi `"koraali"`, `"vapaa"` ja `"modaalinen"`; kehittäjä voi tehdä omia.
+
+### Jannite
+Useita erillisiä suureita, ei yhtä lukua, koska "jännite" tarkoittaa eri yhteyksissä eri asiaa.
+
+| Kenttä | Mitä mittaa |
+|---|---|
+| `dissonanssi` | soinnun sisäiset intervallit (vertikaalinen) |
+| `tonaalinen_etaisyys` | etäisyys sävellajin keskuksesta (kvinttiympyrällä ja sävelluokkina) |
+| `aanenkuljetus` | liike edellisestä soinnusta: yhteiset sävelet ja äänten kulkema matka |
+| `odotus` | kuinka vahvasti sointu vaatii jatkoa valitussa tyylissä (voi puuttua, jos tyyli ei määrittele) |
 
 ## Ytimen funktiot
 
@@ -151,18 +185,18 @@ Nämä ovat samalla tutorin työkalut: jokainen ottaa ja palauttaa JSON:ksi muut
 | `arvioi_savellaji(nuotit)` | melodia tai satsi | lista `(Savellaji, varmuus)` |
 | `analysoi(soinnutus)` | `Soinnutus` | jokaiselle soinnulle lista `Analyysi`-vaihtoehtoja |
 | `tarkista(soinnutus, tyyli)` | `Soinnutus`, jossa `aanet` | lista `Havainto` |
-| `sopivat_soinnut(melodia, savellaji, alku, kesto, rajoitteet)` | melodian kohta | lista `Sointu` + mitä melodian sävel on soinnussa (pohja, terssi, kvintti, lisäsävel, hajasävel) |
+| `sopivat_soinnut(melodia, savellaji, alku, kesto, tyyli, rajoitteet)` | melodian kohta | lista `Sointu` + mitä melodian sävel on soinnussa (pohja, terssi, kvintti, lisäsävel, hajasävel) + `perustelut` |
 | `soinnuta(melodia, savellaji, tyyli, rajoitteet)` | melodia | lista `Soinnutus`-ehdotuksia, keskenään erilaisia |
 | `asettele(soinnutus, tyyli)` | sointurivi + melodia | `Soinnutus`, jossa neliääniset `aanet` |
 | `vertaa(a, b)` | kaksi `Soinnutus`ta | missä kohdissa ja miten ne eroavat (A/B-kuuntelun selitystä varten) |
-| `jannite(soinnutus)` | `Soinnutus` | luku jokaiselle soinnulle: dissonanssi ja etäisyys toonikasta |
+| `jannite(soinnutus, tyyli)` | `Soinnutus` | `Jannite` jokaiselle soinnulle (useita suureita, ks. yllä) |
 
 `rajoitteet` on sanakirja: esim. `{"soinnut_enintaan": 3, "basso": "laskeva", "sallitut": ["diatoninen", "välidominantti"]}`.
 
 ## Mitä ydin ei tee
 
 - Ei soita, piirrä eikä tallenna: ne ovat käyttöliittymän asioita.
-- Ei päätä tunnelmasta. `jannite` on mitattava suure; sen, miltä sointu tuntuu, päättää kehittäjä
+- Ei päätä tunnelmasta. `jannite` palauttaa mitattavia suureita; sen, miltä sointu tuntuu, päättää kehittäjä
   (oma harmoninen sanakirja on käyttöliittymän ja tallennuksen asia).
 - Ei kutsu kielimallia. Tutor kutsuu ydintä, ei päinvastoin.
 
@@ -172,11 +206,20 @@ Nämä ovat samalla tutorin työkalut: jokainen ottaa ja palauttaa JSON:ksi muut
 - **Vertailu music21:een Bachin koraaleilla** (`harmonia/vertailu/`): Python-skripti ajaa samat
   soinnut ja satsit `harmonia-cli`:n ja music21:n läpi ja vertaa soinnun tunnistusta, sävellajin
   arviota ja rinnakkaiskvinttien löytämistä. music21 on vain tämän vertailun riippuvuus.
+  **music21 on vertailukohta, ei oikea vastaus:** erot listataan ja käydään läpi, ja perustellut
+  erimielisyydet kirjataan tiedostoon (`harmonia/vertailu/hyvaksytyt_erot.md`) syineen.
 - **Automaattinen testiajo** kääntää ja testaa ytimen Windowsilla ja Linuxilla jokaisella
   työnnöllä (oma työnkulku `.github/workflows/harmonia.yml`, GPT lisää sen ensimmäisen koodin
   mukana). Pimputtimen Python-testit pysyvät omassa työnkulussaan.
 - Enharmoniset parit (Gis/As, ylinouseva kvartti / vähennetty kvintti, saksalainen sekstisointu /
   dominanttiseptimi) omina testeinään, koska ne ovat koko rakenteen syy.
+
+## GPT:n huomiot luonnokseen (17.12.2026, kehittäjän välittäminä)
+
+GPT esitti neljä tarkennusta, jotka Claude lisäsi yllä olevaan tekstiin: tyylijärjestelmän
+laajennettavuus (periaate 6, `Tyyli`, valinnainen `funktio`), jännite useana suureena (`Jannite`),
+analyysien perusteltavuus (`Perustelu`) ja music21 vertailukohtana eikä oikeana vastauksena
+(Testaus). Kehittäjä hyväksyy.
 
 ## Avoimet päätökset (kehittäjälle)
 
