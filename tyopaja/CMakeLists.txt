@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(Tyopaja VERSION 0.1.0 LANGUAGES CXX)
+project(Tyopaja VERSION 0.1.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -9,6 +9,8 @@ find_package(Qt6 REQUIRED COMPONENTS Widgets Multimedia Test)
 # Harmoniaydin (GPT:n alue) samasta reposta: sävelet, intervallit ja sävellajit tulevat sieltä.
 set(BUILD_TESTING_TALTEEN ${BUILD_TESTING})
 set(BUILD_TESTING OFF)
+# Työpaja ei käytä ytimen JSON-sovitinta: ei haeta sen kirjastoa verkosta.
+set(HARMONIA_JSON OFF CACHE BOOL "" FORCE)
 add_subdirectory(../harmonia harmonia)
 set(BUILD_TESTING ${BUILD_TESTING_TALTEEN})
 
