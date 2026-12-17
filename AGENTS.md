@@ -58,7 +58,11 @@ lisäyksen. Hiljaa tehty tarkennus on sääntörikkomus, vaikka se olisi sisäll
    pyyntöä.
 4. **Valmis työ kirjataan** [docs/historia.md](docs/historia.md):hen versionumerolla. Pimputtimen
    versio on `pimputin/__init__.py`:ssä, harmoniaytimen `harmonia/CMakeLists.txt`:ssä.
-5. **Viesti toiselle:** kun teet jotain, mikä vaikuttaa toiseen (uusi funktio rajapinnassa,
+5. **Kun tarvitset kehittäjältä jotain, sano se niin, että kuittaus riittää** (kehittäjän sääntö
+   17.12.2026). Kerro selvästi, mitä on tapahtumassa, mitä aiot tehdä ja mitä yhdistettäisiin,
+   niin että kehittäjä voi vastata pelkästään "ok, tee näin". Ei avoimia kysymyksiä, joihin
+   vastaaminen vaatii GitHubin tai koodin tutkimista.
+6. **Viesti toiselle:** kun teet jotain, mikä vaikuttaa toiseen (uusi funktio rajapinnassa,
    havaittu vika, kysymys), lisää päivätty merkintä [docs/viestit.md](docs/viestit.md):hen.
 
 ## Tekniset rajat (kehittäjän lupa 17.12.2026)
