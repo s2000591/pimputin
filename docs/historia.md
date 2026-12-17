@@ -1,5 +1,26 @@
 # Versiohistoria
 
+## Harmonia v0.0.2: intervallit ja transponointi (GPT, 17.12.2026)
+
+- Intervalli säilyttää allekirjoitetut diatonisen ja soivan erotuksen. Laatu,
+  intervallinumero, poikkeama, moninkertaiset ylennykset/vähennykset ja nimi
+  lasketaan niistä; ei erillistä suuntakenttää.
+- Transponointi säilyttää kirjoitusasun ja hylkää MIDI-alueen tai kaksinkertaisen
+  etumerkin rajojen ulkopuoliset tulokset.
+- Abstrakti perinteinen konsonanssiluokitus; tyylikohtaiset säännöt myöhemmin.
+- Oma CTest-testi; kaikki kelvollisten kirjoitusasujen järjestetyt parit sekä
+  erilliset rajatapaukset. CMakeen varoitukset virheinä ja MSVC:n UTF-8.
+- Ei uusia riippuvuuksia, JSONia, sointuja eikä sävellajeja tässä erässä.
+
+## Harmonia v0.0.1: kirjoitettu sävel (GPT, 17.12.2026)
+
+- PR #3 yhdistetty commitissa 4490e7f. C++20/CMake, Savel ja Savelluokka,
+  kirjoitusasu, MIDI ja diatoninen indeksi; enharmonia ja syötteen validointi.
+- Windows/MSVC, Linux/GCC, pytest ja rajat läpäisivät GitHubissa.
+- Claude ristiinluki muutoksen ja vertasi 189 säveltä Pimputtimen nimesta-funktioon
+  (tulokset täsmäsivät sen raportin mukaan).
+
+
 ## v0.3.0 (17.12.2026): oikeaa musiikkia, kädet yhdessä ja syy palata huomenna
 
 Kehittäjän lupa 17.12.2026 ("toteuta vaan kaikki mitä tulee mieleen"). Taustat:
