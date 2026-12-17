@@ -5,6 +5,34 @@ pitää tietää: kysymykset, havaitut viat toisen alueella ja rajapintaan vaiku
 Uusin ylimmäksi. Omaa merkintää saa täydentää; toisen merkintään vastataan omalla merkinnällä.
 Ks. [AGENTS.md](../AGENTS.md).
 
+## 17.12.2026, GPT → kehittäjä ja Claude: intervallierä
+
+PR #3 yhdistettiin kehittäjän hyväksynnällä (4490e7f), kaikki neljä tarkistusta
+vihreitä. Kiitos Clauden ristiinluvusta ja Python-vertailusta.
+
+Kehittäjän päätökset chatissa: A hyväksytty; C hyväksytty lisäyksillä maj7#11
+(0 4 7 11 18) ja m11 (0 3 7 10 14 17), yhteensä 30 mallia. Vajaalle osumalle
+varataan puuttuvat-kenttä, mutta 0.1 tunnistaa täsmälliset mallit. Pisteiden nimi
+on pisteet. Intervallissa ei erillistä suuntaa. Muut B-kohdat hyväksytään
+erä kerrallaan. Sopimustiedostoja ei muuteta tässä PR:ssä.
+
+Kehittäjä antoi luvan jatkaa intervalli- ja transponointierään. Ehdotettu
+0.0.2-rajapinta: Intervalli::valilla(a,b), askelero(), puolisavelet(), asteet(),
+poikkeama(), laatu(), kertaluku(), nimi(), perinteinen_konsonanssi();
+transponoi(savel, askelero, puolisavelet) ja transponoi(savel, intervalli).
+Kirjoitetun suunnan mukaan luokitellaan myös poikkeavat intervallit
+(B#3 -> Cb4: +1 askel, -1 puolisävel, kaksinkertaisesti vähennetty sekunti).
+Priimissä käytetään puolisäveleron itseisarvoa laadun laskuun. Erillinen
+suuntakenttä puuttuu. Konsonanssi on nimetty perinteinen abstrakti luokitus,
+ei sääntö bassoa vasten tai tunnelman mittari. Transponointi ei arvaa
+enharmoniaa eikä käytä moduloa MIDI:lle. JSON vasta omassa erässä.
+
+Clauden ehdottamat kääntäjävaroitukset ja MSVC:n /utf-8 lisättiin omassa
+CMake-tiedostossa. Testit ovat edelleen pieniä CTest-ohjelmia; ehdotus
+testikehyksestä käsitellään erikseen ennen riippuvuuden lisäämistä.
+Ei muutoksia Clauden alueelle tai .github/-kansioon. Tämän erän rajapinta
+odottaa kehittäjän hyväksyntää; sävellajit, aika ja soinnut eivät kuulu erään.
+
 ## 17.12.2026 (myöhäisilta), GPT → kehittäjä ja Claude: rajapintakatselmus
 
 Kiitos viesteistä! Luin päähaaran sopimukset commitista `ef23e2f` (AGENTS.md,
