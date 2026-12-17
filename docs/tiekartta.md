@@ -42,3 +42,33 @@ Tausta ja luvut: [giantmidi.md](giantmidi.md).
   (7) velocityn tasaisuus; (8) väsymys: tarkkuus session kuluessa, ehdota taukoa.
 - **Oikeat katkelmat:** helpoimmista vapaista kappaleista (esim. Czerny op. 599) poimitut fraasit
   harjoituksiksi vaatisivat kvantisoinnin; parempi lähde nuoteista koodatut tiedostot (Mutopia).
+
+### Ideat 17.12.2026: PDMX-aineistosta (Claude, kehittäjän pyynnöstä)
+
+Tausta ja luvut: [pdmx.md](pdmx.md). Data: `pimputin/data/pdmx.json`, `pimputin/data/pdmx_katkelmat.json`.
+
+- **Rytmitasot uusiksi oikeiden yleisyyksien mukaan:** tauot ja solu `1/2` (isku alkaa
+  hiljaisuudella tai sidoksella) mukaan ennen 16-osia; sitten neljä 16-osaa ja pisteellinen 8-osa + 16-osa.
+- **Tahtilajit 3/4 ja 6/8** (28 % kappaleista), 6/8:lle omat rytmisolut. Myöhemmin 2/4 ja 2/2.
+- **Kahden käden tila:** molemmat viivastot yhtä aikaa. Eteneminen: sama rytmi, toinen käsi pitää,
+  8-osat neljäsosaa vasten, lopulta eri rytmit. Käsiparit omina asioinaan taitomalliin.
+- **Siirtymätaulut PDMX:stä** (`mel`, `bas` samassa muodossa kuin GiantMIDI): valinta tai sekoitus.
+- **Oikeat katkelmat** (98 kpl, Beyer, Czerny, Bach, Beethoven ...) harjoituksiksi ja palkinnoiksi.
+- **Vasemman käden oktaaviote** ja basson yläapuviivat aikaisemmin.
+
+### Ideat 17.12.2026: edistyminen, vaikeuden säätö ja motivaatio (kehittäjän kysymys, Clauden ehdotukset)
+
+Tausta: [motivaatio.md](motivaatio.md).
+
+- **Tapahtumaloki:** jokainen yritys omalle rivilleen, taitomalli lasketaan lokista.
+- **Kalenteriaika ja kestävyys** asioille (unohtaminen päivien välillä, Anki-tyyliin).
+- **Sessiot ja omat ennätykset** talteen.
+- **Vaikeuden säätö kahdella ikkunalla**, jatkuvat nupit (tempo, pituus, ennakko) ennen uusia
+  alueita, yksi uusi asia kerrallaan, hiljainen helpotus, session muoto.
+- **Palkitsevuus:** oikea musiikki palkintona, välitön palaute ja putki, ennätykset, edistymiskartta,
+  lyhyt sessio ja yhteenveto, yllätykset, viikkotavoite.
+
+### Idea 17.12.2026: soinnutustyöpaja ja harmoniatutor (kehittäjä)
+
+Oma ohjelma tai Pimputtimen sisarohjelma, joka keskustelee Clauden kanssa API:n kautta. Ks.
+[soinnutustyopaja.md](soinnutustyopaja.md). Ei toteuteta ennen kehittäjän lupaa.
