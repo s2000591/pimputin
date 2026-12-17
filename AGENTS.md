@@ -65,11 +65,15 @@ tarkistetaan myös koneellisesti.
 
 - **Rajatarkistus** (`.github/workflows/rajat.yml` ja `.github/rajat.py`) ajetaan jokaiselle pull
   requestille. `claude/`-haara ei saa koskea kansioon `harmonia/`, eikä `gpt/`-haara kansioihin
-  `pimputin/`, `tests/` ja `tyokalut/`. Tarkistus ajetaan aina päähaaran versiona, joten sitä ei
-  voi ohittaa muuttamalla sitä samassa pull requestissa.
-- **Sopimustiedostot** (`AGENTS.md`, `CLAUDE.md`, `docs/rajapinnat.md`, itse tarkistus ja
-  `.github/CODEOWNERS`) vaativat kehittäjän hyväksynnän: tarkistus menee läpi vasta, kun kehittäjä
+  `pimputin/`, `tests/` ja `tyokalut/`. Tarkistuksen säännöt luetaan aina päähaarasta, joten niitä
+  ei voi löysätä samassa pull requestissa.
+- **Sopimustiedostot** (`AGENTS.md`, `CLAUDE.md`, `docs/rajapinnat.md` ja koko `.github/`-kansio,
+  myös uudet työnkulut) vaativat kehittäjän hyväksynnän: tarkistus menee läpi vasta, kun kehittäjä
   on lisännyt pull requestiin merkinnän `kehittaja-ok`. **Tekoäly ei lisää merkintää itse.**
+- **Tarkistuksen raja:** työnkulkutiedosto itse ajetaan muutoshaarasta (päähaarasta ajava
+  `pull_request_target` ei käynnistynyt tässä repossa). Tarkistus suojaa siis vahingoilta ja
+  yli-innokkuudelta, ei tahalliselta kiertämiseltä. Siksi kehittäjä katsoo jokaisen
+  `.github/`-kansioon koskevan muutoksen itse ennen merkinnän lisäämistä.
 - **Tarkistusta ei kierretä:** ei toisella haaranimellä, ei jakamalla muutosta osiin, ei
   rakentamalla omaan moduuliin viritystä, joka paikkaa toisen moduulin vian.
 - **Ristiinluku:** kehittäjän pyynnöstä toinen tekoäly lukee toisen pull requestin ja raportoi
