@@ -14,12 +14,15 @@ Ks. [suunnitelma.md](suunnitelma.md), Versio 1.
 ## Valmis
 
 - v0.1.0 (17.12.2026): versio 1:n kaikki kohdat, ks. [historia.md](historia.md).
+- v0.2.0 (17.12.2026): opittu generaattori, kuviot, otteet, mollit ja soiton analyysi (GiantMIDI-ideat alla), ks. [historia.md](historia.md).
 
 ## Muutosjono (uudet ideat)
 
 Ideat kirjataan tänne ja toteutetaan luvalla.
 
-### Ideat 17.12.2026: GiantMIDI-aineistosta (Claude, kehittäjän pyynnöstä; ei toteutuslupaa)
+### Ideat 17.12.2026: GiantMIDI-aineistosta (Claude, kehittäjän pyynnöstä)
+
+**Toteutettu v0.2.0** (lupa 17.12.2026) lukuun ottamatta: velocityn tasaisuus, MIDI-viiveen kalibrointi, oikeat katkelmat kappaleista.
 
 Tausta ja luvut: [giantmidi.md](giantmidi.md).
 

@@ -4,8 +4,10 @@ Versio 1 on sääntöpohjainen: melodiat liikkuvat enimmäkseen askelin, hyppyje
 vastakkaiseen suuntaan, ja fraasi päättyy perussäveleen. Taitomallin painot ohjaavat, mitä
 nuotteja harjoituksiin tulee.
 """
+import json
 import random
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from . import teoria
 from .taito import Taito
@@ -28,6 +30,7 @@ class Tehtava:
     tapahtumat: list = field(default_factory=list)
     tahdit: int = 1
     rytmiasiat: list = field(default_factory=list)   # tahtien rytmisolut taitomallille
+    askeleet: list = field(default_factory=list)     # melodian asteaskeleet (kuvioiden tunnistukseen)
 
     @property
     def iskuja(self) -> float:
@@ -39,6 +42,7 @@ class Asetukset:
     nuottiavaimet: tuple = ("treble",)   # ("treble",), ("bass",) tai molemmat
     soinnut: bool = False
     tempo: int = 72
+    ennakko: int = 0     # eteenpäin lukeminen: montako nuottia soittokohdasta eteenpäin on piilossa
 
 
 def _valitse_avain(asetukset: Asetukset, rng) -> str:
@@ -57,19 +61,28 @@ def teoria_avain(asia: str) -> str:
 
 
 def nuottitehtava(taito: Taito, asetukset: Asetukset, rng=random) -> Tehtava:
-    """Yksi nuotti tai valinnaisesti kolmisointu."""
+    """Yksi nuotti tai valinnaisesti ote: kahden äänen intervalli tai kolmisointu käännöksineen.
+
+    Aineistossa noin 70 % yhden käden otteista on kahden äänen otteita (oktaavi, terssit, sekstit),
+    ja kolmisoinnun käännökset ovat lähes yhtä yleisiä kuin perusmuoto, joten kaikki ovat mukana.
+    """
     avain = _valitse_avain(asetukset, rng)
     laji = _valitse_savellaji(taito, rng)
     alin, ylin = taito.alue(avain)
-    if asetukset.soinnut and rng.random() < 0.4:
-        soinnut = {}
-        for perus in teoria.savellajin_savelet(laji, alin, ylin):
-            s = teoria.kolmisointu(perus, laji)
-            if s[-1] <= ylin:
-                soinnut[f"sointu:{avain}:{laji}:{perus}"] = s
-        if soinnut:
-            asia = taito.arvo(list(soinnut), rng)
-            return Tehtava("note", avain, laji, [Tapahtuma(0, 4, soinnut[asia], asia)])
+    if asetukset.soinnut and rng.random() < 0.45:
+        otteet = {}
+        for pohja in teoria.savellajin_savelet(laji, alin, ylin):
+            for muoto in teoria.MUODOT:
+                s = teoria.ote(pohja, muoto, laji)
+                if s[-1] <= ylin:
+                    otteet[f"sointu:{avain}:{laji}:{pohja}:{muoto}"] = s
+        if otteet:
+            # Arvotaan ensin muoto (jotta kahden äänen otteet eivät huku), sitten pohjasävel.
+            muodot = sorted({k.rsplit(":", 1)[1] for k in otteet})
+            muoto = taito.arvo([f"muoto:{m}" for m in muodot], rng).split(":")[1]
+            ehdokkaat = [k for k in otteet if k.endswith(":" + muoto)]
+            asia = taito.arvo(ehdokkaat, rng)
+            return Tehtava("note", avain, laji, [Tapahtuma(0, 4, otteet[asia], asia)])
     savelet = {f"nuotti:{avain}:{n}": n for n in teoria.savellajin_savelet(laji, alin, ylin)}
     asia = taito.arvo(list(savelet), rng)
     return Tehtava("note", avain, laji, [Tapahtuma(0, 4, (savelet[asia],), asia)])
@@ -114,14 +127,48 @@ def _tahdin_rytmi_osa(arvot: list, pituus: float, rng) -> list | None:
     return None
 
 
+def _lataa_opittu() -> dict | None:
+    """GiantMIDI-aineistosta lasketut siirtymätaulut (ks. docs/giantmidi.md)."""
+    polku = Path(__file__).resolve().parent / "data" / "giantmidi.json"
+    try:
+        return json.loads(polku.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+OPITTU = _lataa_opittu()
+
+
+def _askelpainot(taso: int, linja: str, edellinen: int | None) -> dict:
+    """Seuraavan asteaskeleen todennäköisyydet: opittu taulu, tai varalla vanha sääntö."""
+    if OPITTU:
+        t = OPITTU["tasot"][taso][linja]
+        rivi = t["alku"] if edellinen is None or abs(edellinen) > 8 else t["siirtyma"][edellinen + 8]
+        return dict(zip(OPITTU["askeleet"], rivi))
+    painot = {}
+    for koko, p in ASKELPAINOT.items():
+        for suunta in (1, -1):
+            if edellinen is not None and abs(edellinen) >= 3 and (koko > 1 or suunta * edellinen > 0):
+                continue
+            painot[koko * suunta] = p
+    return painot
+
+
 def melodiatehtava(taito: Taito, asetukset: Asetukset, rng=random) -> Tehtava:
-    """Lyhyt fraasi (2–4 tahtia), joka päättyy perussäveleen."""
+    """Lyhyt fraasi (2–4 tahtia), joka päättyy perussäveleen.
+
+    Liike arvotaan oikeasta pianomusiikista opituilla todennäköisyyksillä: diskantissa melodian,
+    bassoavaimessa bassolinjan (kvartit, kvintit ja oktaavit kuten oikealla vasemmalla kädellä).
+    Taitomalli painottaa päälle heikkoja nuotteja ja heikkoja kuvioita.
+    """
     avain = _valitse_avain(asetukset, rng)
     laji = _valitse_savellaji(taito, rng)
     alin, ylin = taito.alue(avain)
     savelet = teoria.savellajin_savelet(laji, alin, ylin)
     arvot = taito.nuottiarvot()
     tahdit = 2 if taito.tasot["rytmi"] == 0 else rng.choice([2, 2, 4])
+    taso = taito.musiikkitaso(avain)
+    linja = "mel" if avain == "treble" else "bas"
 
     kestot, rytmiasiat = [], []
     for t in range(tahdit):
@@ -129,45 +176,40 @@ def melodiatehtava(taito: Taito, asetukset: Asetukset, rng=random) -> Tehtava:
         kestot += r
         rytmiasiat.append("rytmi:" + "-".join(f"{x:g}" for x in r))
 
-    # Aloitus perussävelen kolmisoinnun sävelestä äänialan keskeltä.
+    # Aloitus perussoinnun sävelestä äänialan keskeltä, loppu perussäveleen.
     keski = (alin + ylin) // 2
     perus = teoria.perussavel_pc(laji)
-    soinnun_pc = {perus, (perus + 4) % 12, (perus + 7) % 12}
-    alku = min((n for n in savelet if n % 12 in soinnun_pc), key=lambda n: abs(n - keski))
-
-    # Loppusävel: äänialaan mahtuva perussävel lähimpänä keskikohtaa. Loppua kohden melodia ohjataan
-    # sitä kohti, jottei viimeiseen nuottiin tule iso hyppy.
+    soinnun_pc = teoria.perussointu_pc(laji)
+    nyky = min((n for n in savelet if n % 12 in soinnun_pc), key=lambda n: abs(n - keski))
     loppu = min((n for n in savelet if n % 12 == perus), key=lambda n: abs(n - keski))
-    asteindeksi = {n: i for i, n in enumerate(savelet)}
+    indeksi = {n: i for i, n in enumerate(savelet)}
 
-    melodia = [alku]
-    edellinen_hyppy = 0
+    melodia, askeleet = [nyky], []
     for i in range(1, len(kestot)):
-        nyky = melodia[-1]
-        viimeinen = i == len(kestot) - 1
-        if viimeinen:
+        if i == len(kestot) - 1:
+            askeleet.append(indeksi[loppu] - indeksi[nyky])
             melodia.append(loppu)
             break
         jaljella = len(kestot) - 1 - i   # montako nuottia tämän jälkeen
         ehdokkaat, painot = [], []
-        for koko, p in ASKELPAINOT.items():
-            for suunta in (1, -1):
-                # Ison hypyn jälkeen palataan askeleella vastakkaiseen suuntaan.
-                if abs(edellinen_hyppy) >= 3 and (koko > 1 or suunta == (1 if edellinen_hyppy > 0 else -1)):
-                    continue
-                n = teoria.asteaskel(nyky, koko * suunta, laji)
-                # Loppusävel pitää ehtiä tavoittaa enintään terssin askelin.
-                if alin <= n <= ylin and abs(asteindeksi[n] - asteindeksi[loppu]) <= 2 * jaljella:
-                    ehdokkaat.append((n, koko * suunta))
-                    painot.append(p * taito.paino(f"nuotti:{avain}:{n}") ** 0.7)
-        if not ehdokkaat:
-            ehdokkaat, painot = [(nyky, 0)], [1.0]
-        n, hyppy = rng.choices(ehdokkaat, weights=painot, k=1)[0]
-        melodia.append(n)
-        edellinen_hyppy = hyppy
+        for askel, p in _askelpainot(taso, linja, askeleet[-1] if askeleet else None).items():
+            j = indeksi[nyky] + askel
+            # Pysytään äänialalla, ja loppusävel pitää ehtiä tavoittaa enintään terssin askelin.
+            if p <= 0 or not 0 <= j < len(savelet) or abs(j - indeksi[loppu]) > 2 * jaljella:
+                continue
+            n = savelet[j]
+            paino = p * taito.paino(f"nuotti:{avain}:{n}") ** 0.7
+            if len(askeleet) >= 2:   # heikot kuviot useammin
+                paino *= taito.paino("kuvio:" + teoria.kuvio((askeleet[-2], askeleet[-1], askel))) ** 0.5
+            ehdokkaat.append(askel)
+            painot.append(paino)
+        askel = rng.choices(ehdokkaat, weights=painot, k=1)[0] if ehdokkaat else 0
+        nyky = savelet[indeksi[nyky] + askel]
+        melodia.append(nyky)
+        askeleet.append(askel)
 
     tapahtumat, aika = [], 0.0
     for n, k in zip(melodia, kestot):
         tapahtumat.append(Tapahtuma(aika, k, (n,), f"nuotti:{avain}:{n}"))
         aika += k
-    return Tehtava("melody", avain, laji, tapahtumat, tahdit, rytmiasiat)
+    return Tehtava("melody", avain, laji, tapahtumat, tahdit, rytmiasiat, askeleet)

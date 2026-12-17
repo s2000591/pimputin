@@ -18,17 +18,34 @@ def kuva(app, nimi):
 
 app = Sovellus(tiedosto=tmp, nayta=False)
 app.rng = random.Random(7)
-# Harjoitellaan vähän, jotta taitomallissa on dataa: osa nuoteista "vaikeita".
-vaikeat = {62, 74, 77}
-for _ in range(120):
-    app.vaihda_tila("note")
-    e = app.tehtava.tapahtumat[0]
-    n = e.savelet[0]
-    if n in vaikeat and random.random() < 0.7:
-        app.nuotti_alas(n + 1, nyt_ms())
-    for s in e.savelet:
-        app.nuotti_alas(s, nyt_ms() + 900)
+# Simuloitu oppilas: osa nuoteista vaikeita, virheet tyypillisiä (viereinen viiva, naapuri, oktaavi),
+# hypyissä ja apuviivoilla hitaampi, rytmissä vähän etuajassa.
+random.seed(3)
+vaikeat = {62, 74, 77, 60}
+def soita_tehtava(app, viive=700):
+    t = nyt_ms()
+    for i, e in enumerate(app.tehtava.tapahtumat):
+        n = e.savelet[0]
+        hidas = 600 if i and abs(app.tehtava.askeleet[i - 1] if app.tehtava.askeleet else 0) >= 3 else 0
+        hidas += 500 if n <= 60 or n >= 79 else 0
+        t += viive + hidas + random.random() * 300
+        if len(e.savelet) == 1 and (n in vaikeat and random.random() < 0.5 or random.random() < 0.06):
+            app.nuotti_alas(n + random.choice([3, 4, -3, 1, 2, -2, 12]), t)
+            t += 900
+        for j, sv in enumerate(e.savelet):
+            app.nuotti_alas(sv, t + j * random.choice([8, 20, 35]))
     app.painetut.clear()
+app.asetukset.soinnut = True
+for k in range(260):
+    app.vaihda_tila("note" if k % 3 else "melody")
+    soita_tehtava(app)
+for k in range(12):
+    app.vaihda_tila("rhythm"); app.aloita_rytmi(); app.seuraava_naksu = 99
+    for i, ev in enumerate(app.tehtava.tapahtumat):
+        app.nuotti_alas(ev.savelet[0], app.rytmi.odotettu(i) - 35 + random.gauss(0, 45))
+    app.rytmi.paata(nyt_ms() + 1e9); app.rytmi_valmis(); app.painetut.clear()
+app.asetukset.soinnut = False
+app.ilmoitus = ("", 0)
 
 # 1) Note-tila: väärä vastaus, oikea näytetään
 app.asetukset.nuottiavaimet = ("treble",)
@@ -66,6 +83,15 @@ app.rytmi.paata(nyt_ms() + 1e9)
 app.rytmi_valmis()
 kuva(app, "3c-rhythm-valmis.png")
 
+# 3d) Eteenpäin lukeminen
+app.asetukset.ennakko = 2
+app.vaihda_tila("melody")
+for ev in app.tehtava.tapahtumat[:3]:
+    app.nuotti_alas(ev.savelet[0], nyt_ms())
+app.painetut.clear()
+kuva(app, "6-read-ahead.png")
+app.asetukset.ennakko = 0
+
 # 4) Tilastot
 app.vaihda_tila("stats")
 kuva(app, "4-stats.png")
@@ -74,9 +100,14 @@ kuva(app, "4-stats.png")
 app.asetukset.soinnut = True
 app.asetukset.nuottiavaimet = ("treble", "bass")
 app.vaihda_tila("note")
-for _ in range(40):
-    if len(app.tehtava.tapahtumat[0].savelet) == 3:
-        break
+for koko, nimi in ((3, "5-sointu.png"), (2, "5b-intervalli.png")):
+    for _ in range(80):
+        if len(app.tehtava.tapahtumat[0].savelet) == koko:
+            break
+        app.uusi_tehtava()
+    for j, sv in enumerate(app.tehtava.tapahtumat[0].savelet):
+        app.nuotti_alas(sv, nyt_ms() + j * 12)
+    app.valmis_hetki = None
+    kuva(app, nimi)
     app.uusi_tehtava()
-kuva(app, "5-sointu.png")
 print("ok", kohde)

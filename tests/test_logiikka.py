@@ -41,6 +41,61 @@ def test_asteikot_ja_soinnut():
     assert teoria.asteaskel(60, -1, "C") == 59
 
 
+def test_mollit():
+    assert teoria.asteikko("Am") == [9, 11, 0, 2, 4, 5, 7]
+    assert teoria.asteikko("Gm") == [7, 9, 10, 0, 2, 3, 5]
+    assert teoria.perussointu_pc("Dm") == {2, 5, 9}
+    assert teoria.savellajin_nimi("Em") == "E minor" and teoria.savellajin_nimi("Bb") == "Bb major"
+
+
+def test_otteet_ja_nimet():
+    assert teoria.ote(60, "R", "C") == (60, 64, 67)
+    assert teoria.ote(64, "1", "C") == (64, 67, 72)          # C-duuri, 1. käännös
+    assert teoria.ote(67, "2", "C") == (67, 72, 76)          # C-duuri, 2. käännös
+    assert teoria.otteen_nimi((64, 67, 72), "C") == "C chord (1st inversion)"
+    assert teoria.otteen_nimi((67, 72, 76), "C") == "C chord (2nd inversion)"
+    assert teoria.otteen_nimi((57, 60, 64), "C") == "Am chord"
+    assert teoria.otteen_nimi((60, 64), "C") == "third C4-E4"
+    assert teoria.otteen_nimi((60, 72), "C") == "octave C4-C5"
+    assert teoria.otteen_nimi((70,), "F") == "Bb4"
+
+
+def test_virhetyypit():
+    v = teoria.virhetyyppi
+    assert v(66, 65, "treble", "G") == "accidental"           # F# -> F: etumerkki unohtui
+    assert v(64, 76, "treble") == "octave"
+    assert v(64, 65, "treble") == "step"
+    assert v(64, 67, "treble") == "third"                     # viereinen viiva
+    assert v(64, 72, "treble") == "far"
+    # Diskantin alin viiva E4 luettuna bassoavaimen mukaan = G2
+    assert v(64, 43, "treble", "C", True) == "clef"
+    assert v(43, 64, "bass", "C", True) == "clef"
+    assert v(64, 43, "treble", "C", False) == "far"
+
+
+def test_kuviot():
+    assert teoria.kuvio((1, 1, 1)) == "scale up"
+    assert teoria.kuvio((-1, 1, -1)) == "neighbour"
+    assert teoria.kuvio((2, 2, 2)) == "thirds"
+    assert teoria.kuvio((4, -1, -1)) == "leap"
+    assert teoria.kuvio((1, 1, -1)) == "turn"
+    assert teoria.kuvio((0, 0, 0)) == "repeat"
+
+
+def test_basso_hyppii_enemman_kuin_melodia():
+    """Opitut taulut: bassolinjassa on enemmän kvartteja, kvinttejä ja oktaaveja."""
+    def isot(avain):
+        t = Taito(); t.tasot.update(rytmi=1)
+        t.tasot[avain] = 2
+        rng = random.Random(2); n = iso = 0
+        for _ in range(300):
+            m = generaattori.melodiatehtava(t, generaattori.Asetukset((avain,)), rng)
+            n += len(m.askeleet); iso += sum(1 for a in m.askeleet if abs(a) >= 3)
+        return iso / n
+    assert generaattori.OPITTU is not None
+    assert isot("bass") > isot("treble") * 1.15
+
+
 # --- taitomalli -----------------------------------------------------------------------------------
 
 def test_heikko_painaa_enemman():
@@ -83,6 +138,13 @@ def test_alue_avautuu_kun_hallussa():
     assert t.alue("treble") == ALUEET["treble"][1][1:]
 
 
+def test_musiikkitaso_kasvaa():
+    t = Taito()
+    assert t.musiikkitaso("treble") == 0
+    t.tasot.update(treble=2, rytmi=3, savellaji=8)
+    assert t.musiikkitaso("treble") == 4
+
+
 def test_tallennus_edestakaisin(tmp_path):
     t = Taito()
     t.kirjaa("nuotti:treble:60", False, 2000)
@@ -111,7 +173,7 @@ def test_nuottitehtava_pysyy_alueella():
         alin, ylin = t.alue(tt.avain)
         for s in tt.tapahtumat[0].savelet:
             assert alin <= s <= ylin
-        assert len(tt.tapahtumat[0].savelet) in (1, 3)
+        assert len(tt.tapahtumat[0].savelet) in (1, 2, 3)
 
 
 def test_melodia_tahdit_taynna_ja_loppuu_perussaveleen():
@@ -126,9 +188,9 @@ def test_melodia_tahdit_taynna_ja_loppuu_perussaveleen():
             assert m.tapahtumat[-1].savelet[0] % 12 == teoria.perussavel_pc(m.savellaji)
             alin, ylin = t.alue(m.avain)
             assert all(alin <= e.savelet[0] <= ylin for e in m.tapahtumat)
-            # Isot hypyt harvinaisia: enintään kvintti.
-            for a, b in zip(m.tapahtumat, m.tapahtumat[1:]):
-                assert abs(a.savelet[0] - b.savelet[0]) <= 9
+            # Viimeiseen nuottiin tullaan enintään terssin askeleella.
+            assert abs(m.askeleet[-1]) <= 2
+            assert len(m.askeleet) == len(m.tapahtumat) - 1
 
 
 # --- arvio ----------------------------------------------------------------------------------------

@@ -18,12 +18,14 @@ SUJUVA_MS = 1500
 TAVOITE = 0.8
 
 # Alueet nuottiavaimittain: (nimi, alin, ylin). Järjestyksessä helpoimmasta.
+# Keski-C:n ympäristö on mukana alusta asti: GiantMIDI-aineistossa 16 % nuoteista on viivastojen välissä.
 ALUEET = {
-    "treble": [("Treble: staff", 64, 77), ("Treble: ledger lines", 60, 81), ("Treble: wide", 57, 84)],
-    "bass": [("Bass: staff", 43, 57), ("Bass: ledger lines", 40, 60), ("Bass: wide", 36, 64)],
+    "treble": [("Treble: middle C to F5", 60, 77), ("Treble: ledger lines", 57, 81), ("Treble: wide", 55, 86)],
+    "bass": [("Bass: G2 to middle C", 43, 60), ("Bass: ledger lines", 40, 64), ("Bass: wide", 36, 65)],
 }
-# Sävellajit avautuvat tässä järjestyksessä.
-SAVELLAJIJARJESTYS = ["C", "G", "F", "D", "Bb", "A", "Eb"]
+# Sävellajit avautuvat tässä järjestyksessä (aineiston helpoimpien kappaleiden yleisyysjärjestys:
+# mollit duurien lomassa).
+SAVELLAJIJARJESTYS = ["C", "G", "Am", "F", "Em", "D", "Dm", "Bb", "Gm", "A", "Eb", "Bm", "Cm"]
 # Rytmitasot: mitkä nuottiarvot (iskuina 4/4-tahdissa) ovat käytössä.
 RYTMITASOT = [
     ("Whole & half notes", [4.0, 2.0]),
@@ -59,6 +61,11 @@ class Taito:
     kierros: int = 0
     tasot: dict = field(default_factory=lambda: {"treble": 0, "bass": 0, "savellaji": 0, "rytmi": 0})
     viimeiset: list = field(default_factory=list)   # viimeisimmät tulokset (True/False), max 30
+    # Soiton analyysi
+    virhetyypit: dict = field(default_factory=dict)   # tyyppi -> määrä
+    sekaannukset: dict = field(default_factory=dict)  # "avain:tavoite:soitettu" -> määrä
+    ajoitus: list = field(default_factory=list)       # rytmitilan ajoitusvirheet (ms, +myöhässä), max 300
+    sointuhajonta: list = field(default_factory=list) # soinnun äänten ero (ms), max 100
 
     # --- kirjanpito ---------------------------------------------------------------------------
 
@@ -71,6 +78,21 @@ class Taito:
         """Kirjaa yhden yrityksen tuloksen."""
         self.asia(avain).paivita(onnistui, aika_ms, self.kierros)
         self.viimeiset = (self.viimeiset + [onnistui])[-30:]
+
+    def kirjaa_virhe(self, avain: str, tavoite: int, soitettu: int, tyyppi: str):
+        self.virhetyypit[tyyppi] = self.virhetyypit.get(tyyppi, 0) + 1
+        k = f"{avain}:{tavoite}:{soitettu}"
+        self.sekaannukset[k] = self.sekaannukset.get(k, 0) + 1
+
+    def kirjaa_ajoitus(self, virheet_ms: list):
+        self.ajoitus = (self.ajoitus + [round(v) for v in virheet_ms])[-300:]
+
+    def kirjaa_hajonta(self, ms: float):
+        self.sointuhajonta = (self.sointuhajonta + [round(ms)])[-100:]
+
+    def musiikkitaso(self, avain: str) -> int:
+        """Generaattorin taso 0..4: mitä pidemmällä ollaan, sitä vaikeampaa liikettä."""
+        return min(4, self.tasot[avain] + self.tasot["rytmi"] // 2 + self.tasot["savellaji"] // 4)
 
     def uusi_kierros(self):
         self.kierros += 1
@@ -134,7 +156,7 @@ class Taito:
                 avaimet += [f"nuotti:{av}:{n}" for n in teoria.savellajin_savelet(uusin, alin, ylin)]
             if avaimet and _alue_hallussa(self, avaimet) and self.tasot["treble"] + self.tasot["bass"] >= 1:
                 self.tasot["savellaji"] += 1
-                ilmoitukset.append(f"New key unlocked: {self.savellajit()[-1]} major")
+                ilmoitukset.append(f"New key unlocked: {teoria.savellajin_nimi(self.savellajit()[-1])}")
         # Rytmi: kun rytmisolut sujuvat.
         if self.tasot["rytmi"] + 1 < len(RYTMITASOT):
             avaimet = [k for k in self.asiat if k.startswith("rytmi:")]
@@ -157,6 +179,10 @@ class Taito:
             "kierros": self.kierros,
             "tasot": dict(self.tasot),
             "viimeiset": list(self.viimeiset),
+            "virhetyypit": dict(self.virhetyypit),
+            "sekaannukset": dict(self.sekaannukset),
+            "ajoitus": list(self.ajoitus),
+            "sointuhajonta": list(self.sointuhajonta),
         }
 
     @classmethod
@@ -166,6 +192,11 @@ class Taito:
         t.kierros = d.get("kierros", 0)
         t.tasot.update(d.get("tasot", {}))
         t.viimeiset = list(d.get("viimeiset", []))
+        t.virhetyypit = dict(d.get("virhetyypit", {}))
+        t.sekaannukset = dict(d.get("sekaannukset", {}))
+        t.ajoitus = list(d.get("ajoitus", []))
+        t.sointuhajonta = list(d.get("sointuhajonta", []))
+        t.tasot["savellaji"] = min(t.tasot["savellaji"], len(SAVELLAJIJARJESTYS) - 1)
         return t
 
 

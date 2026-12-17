@@ -203,7 +203,8 @@ def kaksoisviivasto_y(rect: pygame.Rect, S: int, avaimet: tuple) -> dict:
 
 
 def piirra_tehtava(pinta, rect, nuotinnus: Nuotinnus, tehtava, avaimet: tuple, varit: dict,
-                   kursori: int | None = None, toistopaikka: float | None = None, haamut=()):
+                   kursori: int | None = None, toistopaikka: float | None = None, haamut=(),
+                   piilossa=frozenset()):
     """Piirtää tehtävän viivastolle. varit: tapahtuman indeksi -> väri.
 
     haamut: [(sävel, väri)] esim. väärin soitettu sävel näytetään himmeänä nuotinpäänä.
@@ -261,8 +262,12 @@ def piirra_tehtava(pinta, rect, nuotinnus: Nuotinnus, tehtava, avaimet: tuple, v
     i = 0
     while i < len(tap):
         e = tap[i]
+        if i in piilossa:           # eteenpäin lukeminen: nuotti on jo peitetty
+            i += 1
+            continue
         # Kahdeksasosapari samalla iskulla -> yhteinen palkki
-        if (e.kesto == 0.5 and e.alku % 1 == 0 and i + 1 < len(tap) and tap[i + 1].kesto == 0.5):
+        if (e.kesto == 0.5 and e.alku % 1 == 0 and i + 1 < len(tap) and tap[i + 1].kesto == 0.5
+                and i + 1 not in piilossa):
             nuotinnus.palkkiryhma(pinta, [sijainnit[i], sijainnit[i + 1]], oma_y, tehtava.avain,
                                   [e.savelet, tap[i + 1].savelet], tehtava.savellaji,
                                   [varit.get(i, MUSTE), varit.get(i + 1, MUSTE)])

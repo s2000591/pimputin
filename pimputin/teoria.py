@@ -13,7 +13,24 @@ KIRJAIMEN_PC = [0, 2, 4, 5, 7, 9, 11]
 SAVELLAJIT = {
     "C": 0, "G": 1, "D": 2, "A": 3, "E": 4,
     "F": -1, "Bb": -2, "Eb": -3, "Ab": -4,
+    # Mollit (luonnollinen molli: samat etumerkit kuin rinnakkaisduurissa)
+    "Am": 0, "Em": 1, "Bm": 2, "Dm": -1, "Gm": -2, "Cm": -3,
 }
+
+
+def on_molli(savellaji: str) -> bool:
+    return savellaji.endswith("m")
+
+
+def savellajin_nimi(savellaji: str) -> str:
+    """Näytettävä nimi, esim. 'Am' -> 'A minor'."""
+    return f"{savellaji[:-1]} minor" if on_molli(savellaji) else f"{savellaji} major"
+
+
+def perussointu_pc(savellaji: str) -> set:
+    """Perussoinnun sävelluokat (duurissa suuri terssi, mollissa pieni)."""
+    p = perussavel_pc(savellaji)
+    return {p, (p + (3 if on_molli(savellaji) else 4)) % 12, (p + 7) % 12}
 YLENNYSJARJESTYS = "FCGDAEB"   # ylennykset lisätään tässä järjestyksessä
 ALENNUSJARJESTYS = "BEADGCF"   # alennukset tässä
 
@@ -43,7 +60,7 @@ def etumerkit(savellaji: str) -> dict:
 
 
 def asteikko(savellaji: str) -> list:
-    """Sävellajin duuriasteikon sävelluokat järjestyksessä perussävelestä alkaen."""
+    """Sävellajin asteikon (duuri tai luonnollinen molli) sävelluokat perussävelestä alkaen."""
     perus = savellaji[0]
     i = KIRJAIMET.index(perus)
     m = etumerkit(savellaji)
@@ -136,3 +153,103 @@ def soinnun_nimi(savelet: tuple, savellaji: str) -> str:
         m = 0
     nimi_ = kirjain + {1: "#", -1: "b", 0: ""}[m]
     return nimi_ + ("m" if terssi == 3 else "")
+
+
+# --- otteet: kahden äänen intervallit ja kolmisoinnut käännöksineen -------------------------------
+
+INTERVALLIT = {1: "second", 2: "third", 3: "fourth", 4: "fifth", 5: "sixth", 6: "seventh", 7: "octave"}
+# Otteen muodot asteina alimmasta sävelestä: kahden äänen otteet ja kolmisoinnun asennot.
+MUODOT = {
+    "3": (2,), "6": (5,), "8": (7,), "5": (4,), "4": (3,),
+    "R": (2, 4),      # perusmuoto
+    "1": (2, 5),      # 1. käännös (terssi alimpana)
+    "2": (3, 5),      # 2. käännös (kvintti alimpana)
+}
+
+
+def ote(alin: int, muoto: str, savellaji: str) -> tuple:
+    """Rakentaa otteen alimmasta sävelestä sävellajin asteilla."""
+    return (alin,) + tuple(asteaskel(alin, a, savellaji) for a in MUODOT[muoto])
+
+
+def savelen_nimi(midi: int, savellaji: str) -> str:
+    """Sävelen nimi niin kuin se on kirjoitettu sävellajissa, esim. Bb3 eikä A#3."""
+    p = paikka(midi, savellaji)
+    kirjain = KIRJAIMET[p.diatoninen % 7]
+    muutos = etumerkit(savellaji)[kirjain]
+    if p.etumerkki:
+        muutos = {"#": 1, "b": -1, "n": 0}[p.etumerkki]
+    return f"{kirjain}{ {1: '#', -1: 'b', 0: ''}[muutos]}{p.diatoninen // 7}"
+
+
+def otteen_nimi(savelet: tuple, savellaji: str) -> str:
+    """'C4', 'third C4-E4' tai 'Am chord (1st inversion)'."""
+    if len(savelet) == 1:
+        return savelen_nimi(savelet[0], savellaji)
+    if len(savelet) == 2:
+        vali = paikka(savelet[1], savellaji).diatoninen - paikka(savelet[0], savellaji).diatoninen
+        return (f"{INTERVALLIT.get(vali, 'interval')} "
+                f"{savelen_nimi(savelet[0], savellaji)}-{savelen_nimi(savelet[1], savellaji)}")
+    # Kolmisointu: etsitään perussävel, jonka päälle muut ovat terssin ja kvintin päässä.
+    for i, perus in enumerate(savelet):
+        muut = sorted((n - perus) % 12 for n in savelet if n != perus)
+        if muut in ([3, 7], [4, 7], [3, 6]):
+            laatu = "m" if muut[0] == 3 and muut[1] == 7 else ("dim" if muut[1] == 6 else "")
+            nimi_ = savelen_nimi(perus, savellaji).rstrip("0123456789") + laatu
+            asento = ["", " (2nd inversion)", " (1st inversion)"][i]
+            return f"{nimi_} chord{asento}"
+    return "chord"
+
+
+# --- virheiden luokittelu -------------------------------------------------------------------------
+
+def virhetyyppi(tavoite: int, soitettu: int, avain: str, savellaji: str = "C",
+                molemmat_avaimet: bool = False) -> str:
+    """Luokittelee väärän sävelen: mistä virhe todennäköisesti johtuu.
+
+    - accidental: oikea viivaston paikka, mutta etumerkki unohtui tai tuli ylimääräinen
+    - octave:     oikea sävel väärästä oktaavista
+    - clef:       luettu toisen nuottiavaimen mukaan
+    - step:       viereinen kosketin (sormi lipsahti tai viiva/väli meni yhdellä ohi)
+    - third:      luettu viereiseksi viivaksi tai väliksi (tyypillinen lukuvirhe)
+    - far:        kaukana oikeasta
+    """
+    ero = soitettu - tavoite
+    d = paikka(soitettu, savellaji).diatoninen - paikka(tavoite, savellaji).diatoninen
+    if d == 0 and abs(ero) <= 2:
+        return "accidental"
+    if ero % 12 == 0:
+        return "octave"
+    if molemmat_avaimet:
+        # Diskanttinuotti bassoavaimen mukaan luettuna on 12 astetta alempana (tai oktaavia vaille),
+        # bassonuotti diskantin mukaan 12 astetta ylempänä.
+        odotettu = -12 if avain == "treble" else 12
+        if d in (odotettu, odotettu + 7, odotettu - 7) and abs(d) != 2:
+            return "clef"
+    if abs(d) == 1:
+        return "step"
+    if abs(d) == 2:
+        return "third"
+    return "far"
+
+
+# --- kuviot: neljän nuotin muodot -----------------------------------------------------------------
+
+def kuvio(askeleet: tuple) -> str:
+    """Luokittelee kolmen peräkkäisen asteaskeleen muodon (GiantMIDI-aineiston yleisimmät)."""
+    a, b, c = askeleet
+    if a == b == c == 0:
+        return "repeat"
+    if a == b == c == 1:
+        return "scale up"
+    if a == b == c == -1:
+        return "scale down"
+    if abs(a) == 1 and b == -a and c == a:
+        return "neighbour"            # heiluri: ylös-alas-ylös
+    if all(abs(x) == 2 for x in (a, b, c)) and (a == b == c or (b == -a and c == a)):
+        return "thirds"               # murtosointu tai terssiheiluri
+    if max(abs(a), abs(b), abs(c)) >= 3:
+        return "leap"
+    if all(abs(x) <= 1 for x in (a, b, c)):
+        return "turn"                 # askelia, suunta vaihtuu
+    return "mixed"

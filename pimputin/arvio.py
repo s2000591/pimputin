@@ -18,6 +18,7 @@ class Tulos:
     aika_ms: float | None = None      # reaktioaika (note/melody) tai ajoitusvirhe (rhythm)
     ajoitus: str | None = None        # rhythm: "early", "ok", "late", "miss"
     ratkesi: bool = False             # note/melody: kohta soitettiin oikein ja kohdistin siirtyi
+    hajonta_ms: float | None = None   # soinnun äänten alkujen ero
 
 
 class OdottavaArvio:
@@ -56,8 +57,10 @@ class OdottavaArvio:
                 return t
             return Tulos(self.kohta, False, (savel,))
         if tavoite <= set(self.painetut):
+            ajat = [self.painetut[x] for x in tavoite]
+            hajonta = max(ajat) - min(ajat) if len(ajat) > 1 else None
             t = Tulos(self.kohta, not self.virhe_tassa, tuple(sorted(tavoite)), aika_ms - self.kohta_alkoi,
-                      ratkesi=True)
+                      ratkesi=True, hajonta_ms=hajonta)
             if not self.virhe_tassa:
                 self.tulokset.append(t)
             self.kohta += 1

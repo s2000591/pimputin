@@ -6,9 +6,10 @@ Uudet näppäimet kirjataan tänne ennen käyttöönottoa. Kaikki toimii myös h
 |---|---|
 | F1 / F2 / F3 / F4 | Tila: Note / Melody / Rhythm / Stats |
 | F5 / F6 | Diskanttiavain / bassoavain päälle tai pois (vähintään yksi on aina päällä) |
-| F7 | Soinnut päälle / pois |
+| F7 | Otteet (intervallit ja kolmisoinnut) päälle / pois |
 | F8 | Oma pimputusääni päälle / pois (metronomi soi aina rytmitilassa) |
 | F9 | Seuraava syöte: MIDI-laitteet ja PC-näppäimistö |
+| F10 | Read ahead: 0 → 1 → 2 → 3 nuottia piilossa (Melody-tila) |
 | Ylös / Alas | Tempo ±4 BPM |
 | Vasen / Oikea | PC-näppäimistön oktaavi |
 | Välilyönti | Note/Melody: ohita tehtävä. Rhythm: aloita (tahdin laskutahti) / seuraava |
