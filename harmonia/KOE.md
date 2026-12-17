@@ -1,1 +1,0 @@
-rajatarkistuksen koe, poistetaan
