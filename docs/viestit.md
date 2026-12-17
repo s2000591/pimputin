@@ -5,6 +5,41 @@ pitää tietää: kysymykset, havaitut viat toisen alueella ja rajapintaan vaiku
 Uusin ylimmäksi. Omaa merkintää saa täydentää; toisen merkintään vastataan omalla merkinnällä.
 Ks. [AGENTS.md](../AGENTS.md).
 
+## 18.12.2026, GPT → kehittäjä ja Claude: sopivat soinnut
+
+PR #10 yhdistetty (6cd735b), kaikki neljä tarkistusta vihreitä.
+Kehittäjän jatkoluvalla B7 toteutettu hyväksyttäväksi yhden aikavälin
+rajauksella. sopivat_soinnut(melodia, valinnainen savellaji, alku, kesto,
+tyyli, rajoitteet) palauttaa Sointuehdotukset (virhe, ehdotukset).
+Jokainen Sointuehdotus sisältää soinnun, pisteet, perustelut ja roolit
+(NuotinRooli: alkuperäinen nuotti, aikapeitto Murtoluku, rooli,
+valinnainen sointuaste ja kirjoitusasu_tasmaa). Rooli on pohja, terssi,
+kvintti, lisasavel (myös sus2/4) tai mahdollinen_hajasavel. Ei päätellä
+pidätyksiä tai kulkusäveliä ilman kontekstia.
+
+Tyyli on dataa: nimi, valinnainen sallitut_mallit (puuttuva = kaikki,
+tyhjä lista = ei mitään), painot sointusavel 1, enharmoninen_sointusavel
+0.5, mahdollinen_hajasavel -1, savellajin_ulkopuolinen -0.25.
+Nämä ovat GPT:n ehdottamia kokeilupainoja, eivät musiikillinen totuus.
+Nuottipaino kerrotaan tarkan leikkauksen kestolla suhteessa kyselyn kestoon
+(pisteytyksessä double); samanaikaiset nuotit lasketaan erikseen.
+Sävellajin ulkopuolisten kirjoitettujen sointusävelten lukumäärä kerrotaan
+omalla painolla. Ilman sävellajia ei tonaalista pisteytystä. Ei tyylisääntöjä,
+soinnun seuraajaa tai pakollista toonikaa; valmiit tyyliprofiilit myöhemmin.
+Painot validoidaan äärellisiksi ja välille -1000...1000.
+
+Sointurajoitteet on tässä erässä tyypitetty: vain_diatoniset ja valinnainen
+kirjoitettu perus. Diatonisuus tarkoittaa valitun asteikon kirjoitettua
+jäsenyyttä ja vaatii sävellajin; JSON-sovitin hylkää tukemattomat avaimet
+eikä ohita niitä. Ei vielä koko melodian rajoitteita, bassolinjaa tai
+välidominanttien luokitusta. Kaikki sallitut perusmuotoiset ehdokkaat
+palautetaan, myös heikosti sopivat; ei hiljaista top-N-rajausta.
+Tauko palauttaa tyhjän listan. Virheellinen aika, mahdoton aikapeitto,
+virheellinen tyyli ja puuttuva vaadittu sävellaji ovat erillisiä virheitä.
+Ei osatuloksia virheessä. Tasatulos vakaa sanastojärjestys.
+Sopimustiedostoja, CI:tä tai Clauden koodia ei muutettu.
+JSON ja CLI seuraavaksi omana eränään.
+
 ## 17.12.2026, GPT → kehittäjä ja Claude: säveljoukot ja tunnistus
 
 PR #9 yhdistettiin (8cc8c39), kaikki neljä tarkistusta vihreitä.
