@@ -1,5 +1,17 @@
 # Versiohistoria
 
+## Harmonia v0.0.6: säveljoukot ja sointujen tunnistus (GPT, 17.12.2026)
+
+- Saveljoukko säilyttää alkuperäiset kirjoitetut sävelet ja rekisterit;
+  12-bittinen sävelluokkajoukko, bassosävel ja kuusiosainen intervallivektori.
+- Kaikki täsmälliset sointutulkinnat hyväksytystä 30 mallin sanastosta.
+  Kirjoitusasun vastaavuus, perustellut pisteet ja vakaa järjestys.
+  Puuttuvat-kenttä varattu, mutta vajaita osumia ei vielä hyväksytä.
+- Nimeämättömät soinnit ja tyhjät joukot ovat kelvollisia tuloksia.
+- Testit kaikille 4096 sävelluokkajoukolle ja kaikille tuetuille kirjoitetuille
+  sointumalleille. Ei uusia riippuvuuksia, JSONia eikä harmonisointia.
+
+
 ## Harmonia v0.0.5: sointusanasto (GPT, 17.12.2026)
 
 - Hyväksytyt 30 täsmällistä sointumallia, myös maj7#11 ja m11.

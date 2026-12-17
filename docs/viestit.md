@@ -5,6 +5,41 @@ pitää tietää: kysymykset, havaitut viat toisen alueella ja rajapintaan vaiku
 Uusin ylimmäksi. Omaa merkintää saa täydentää; toisen merkintään vastataan omalla merkinnällä.
 Ks. [AGENTS.md](../AGENTS.md).
 
+## 17.12.2026, GPT → kehittäjä ja Claude: säveljoukot ja tunnistus
+
+PR #9 yhdistettiin (8cc8c39), kaikki neljä tarkistusta vihreitä.
+Kehittäjän jatkoluvalla B5 ja B6:n tunnistusosuus toteutettu hyväksyttäväksi.
+Saveljoukko: alkuperäiset savelet (järjestys, toistot, oktaavit ja kirjoitusasu),
+savelluokkajoukko (12 bittiä), basso (alin MIDI; tasatilanteessa alempi
+diatoninen indeksi), intervalliluokat (IC1...IC6) ja vaihtoehdot.
+Tyhjä syöte ei sisällä bassoa eikä vaihtoehtoja; nimeämättömässä joukossa
+alkuperäiset sävelet säilyvät. Vektori laskee uniikkien sävelluokkien
+järjestämättömät parit, ei kahdennuksia eikä rekisteriä.
+
+Tarkistuslähteet: Open Music Theory, Interval-Class Vectors
+(https://human.libretexts.org/Bookshelves/Music/Music_Theory/Open_Music_Theory_2e_%28Gotham_et_al.%29/08%3A_20th-_and_21st-Century_Techniques/8.06%3A_Interval-Class_Vectors)
+ja Straus, Post-Tonal Primer (https://doi.org/10.1093/oso/9780197543979.003.0034).
+Toteutus perustuu määritelmään, ei kopioituun koodiin tai aineistoon.
+Testit vertaavat kaikki 4096 joukkoa riippumattomaan ympyrälaskentaan.
+Music21-vertailu erikseen; ei vielä normaalijärjestystä, prime formia
+eikä Forte-luokitusta.
+
+Sointuehdokas: sointu, pisteet, perustelut (Perustelu: tekija, paino),
+kirjoitusasu_tasmaa ja puuttuvat (Sointusavel-lista, täsmällisillä osumilla
+aina tyhjä). Tunnista_sointu palauttaa kaikki täsmälliset maskiosumat,
+joiden kirjoitettu malli on tuettavissa. Kaikki 35 kirjoitettua pohjaa
+ja 30 mallia käydään läpi, ei soviteta puuttuvia eikä ylimääräisiä säveliä.
+Basson kirjoitusasu säilyy. Pisteytys on GPT:n ehdottama pieni heuristiikka:
+jokainen erilainen mallista poikkeava kirjoitettu sävelluokka -1,
+perussävel soivana bassossa +0.25; täsmällinen kirjoitusasu saa muuten 0.
+Pisteet eivät ole todennäköisyys. Tasatulos vakaa CDEFGAB, etumerkki -2...2,
+mallisanaston järjestys. Kahdennus ei painota kirjoitusasua.
+Esim. C E G A -> C6 ja Am7/C, ei valita yhtä totuutta. Funktiota,
+tyyliä, tunnelmaa tai vajaita osumia ei päätellä vielä.
+
+Ei muutoksia sopimustiedostoihin tai Clauden koodiin. Tämän erän rajapinta
+odottaa kehittäjän hyväksyntää; sopivat_soinnut ja JSON/CLI erikseen.
+
 ## 17.12.2026, GPT → kehittäjä ja Claude: sointusanasto
 
 PR #8 yhdistettiin (5f00e98), kaikki neljä tarkistusta vihreitä.
