@@ -61,7 +61,22 @@ muisti.** Kaikki, minkä toisen pitää tietää, on kirjoitettava tänne.
 - **Jokaisella logiikan osalla on testi.** Uusi riippuvuus kirjataan perusteluineen
   (`requirements.txt` tai `harmonia/CMakeLists.txt`); ajonaikaisia riippuvuuksia lisätään vain
   kehittäjän luvalla.
-- **Ei salaisuuksia repoon:** API-avaimet vain ympäristömuuttujissa.
+- **Ei salaisuuksia repoon, ei koskaan** (kehittäjän sääntö 17.12.2026). Salaisuuksia ovat
+  API-avaimet, salasanat, tunnisteet (tokenit), yksityiset avaimet ja kaikki muu, millä pääsee
+  jonkun tilille tai laskulle. Jos sellainen on menossa koodiin, asetustiedostoon, testiin,
+  dokumenttiin, commit-viestiin tai lokiin, tai **jos kehittäjä itse ehdottaa sitä**, agentti
+  1. **kieltäytyy heti** eikä tee sitä edes väliaikaisesti tai "vain testiksi",
+  2. **kertoo, mikä ongelma on:** repo on julkinen, ja kerran työnnetty avain pysyy Git-historiassa,
+     vaikka rivi poistettaisiin; avaimella kuka tahansa voi käyttää palvelua kehittäjän laskuun,
+  3. **kertoo, miten sama asia tehdään oikein:** avain luetaan ajon aikana ympäristömuuttujasta
+     (esim. `ANTHROPIC_API_KEY`) tai repon ulkopuolisesta tiedostosta, joka on `.gitignore`:ssa;
+     repoon tulee vain esimerkkitiedosto ilman oikeaa arvoa (`.env.example`); ohjelma antaa selkeän
+     virheilmoituksen, jos avain puuttuu; automaattisessa testiajossa käytetään GitHubin
+     salaisuuksia (Secrets), ja testit toimivat myös ilman avainta.
+
+  Jos kehittäjä liittää avaimen keskusteluun, agentti ei toista sitä eikä kirjoita sitä mihinkään,
+  ja neuvoo vaihtamaan avaimen palvelun hallintasivulta. Jos avain on jo päätynyt repoon, se
+  katsotaan vuotaneeksi: ensin avain mitätöidään ja vaihdetaan, vasta sitten siivotaan historia.
 - **Aineistojen lisenssit tarkistetaan** ennen kuin dataa lisätään repoon. Lataajan ilmoittama
   "public domain" ei riitä (ks. [docs/pdmx.md](docs/pdmx.md)).
 - **Älä väitä testanneesi sitä, mitä et ajanut.** Kerro aina, mitä ajettiin ja mitä jäi

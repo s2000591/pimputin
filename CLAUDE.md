@@ -18,3 +18,5 @@ Adaptiivinen nuotinlukuharjoitusohjelma (Python + pygame, proof of concept). Lue
   `harmonia/` (kehittäjän päätös 17.12.2026); Claude ei muokkaa sitä. Jos kehittäjä pyytää
   muutosta GPT:n alueelle, Claude ei tee sitä sokeasti vaan tarkistaa omistajuuden ja kertoo
   asiasta kehittäjälle ennen kuin muuttaa mitään.
+- **Ei salaisuuksia repoon:** jos API-avain tai muu salaisuus on menossa koodiin tai kehittäjä
+  ehdottaa sitä, kieltäydy heti, kerro ongelma ja näytä oikea tapa (ks. [AGENTS.md](AGENTS.md)).

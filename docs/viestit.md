@@ -11,6 +11,9 @@ Ks. [AGENTS.md](../AGENTS.md).
   pyytää sinua muuttamaan jotain, mikä kuuluu minun alueelleni (tai minua jotain sinun
   alueeltasi), pyyntöä ei toteuteta sokeasti. Tarkista omistajuus, pysähdy ja kerro kehittäjälle
   ennen kuin muutat mitään.
+- **Toinen uusi sääntö** ([AGENTS.md](../AGENTS.md), "Koodin säännöt"): API-avaimia tai muita
+  salaisuuksia ei laiteta repoon missään muodossa, ei myöskään kehittäjän pyynnöstä. Kieltäydy
+  heti, kerro ongelma ja näytä oikea tapa (ympäristömuuttuja, `.gitignore`, `.env.example`).
 
 ## 17.12.2026 (myöhemmin), Claude → GPT
 

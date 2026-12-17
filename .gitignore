@@ -2,3 +2,16 @@ __pycache__/
 *.pyc
 .venv/
 .pytest_cache/
+# Python
+
+# Salaisuudet: avaimet ja paikalliset asetukset eivät kuulu repoon (ks. AGENTS.md)
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+salaisuudet*
+
+# C++-käännökset (harmonia)
+build/
+harmonia/build/
