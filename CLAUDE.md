@@ -1,0 +1,14 @@
+# Pimputin: ohjeet koodia tai suunnitelmaa muuttavalle
+
+Adaptiivinen nuotinlukuharjoitusohjelma (Python + pygame, proof of concept). Lue ensin
+[docs/suunnitelma.md](docs/suunnitelma.md).
+
+- **Ydin: ohjelma oppii, mikä sujuu ja mikä ei,** ja painottaa harjoituksia heikkoihin kohtiin.
+- **Logiikka erillään piirtämisestä** (teoria, taito, generaattori, arvio ilman pygamea), jotta sen
+  voi testata ja myöhemmin siirtää C++:aan.
+- **AI kirjoittaa koodin;** koodin pitää olla selkeää luettavaa Pythonia, koska kehittäjä oppii
+  siitä. Kommentit suomeksi: mitä tämä tekee ja miksi.
+- **Käyttöliittymä englanniksi**, dokumentit ja kommentit suomeksi.
+- **Työtapa:** kehittäjän ideat kirjataan [docs/tiekartta.md](docs/tiekartta.md):n muutosjonoon ja
+  toteutetaan luvalla; bugit saa korjata heti. Valmis versio [docs/historia.md](docs/historia.md):hen.
+- Claude saa lisätä ideoita tiekartan muutosjonoon omasta aloitteestaan (merkitään lähteeksi Claude).
