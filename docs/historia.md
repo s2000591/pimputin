@@ -1,5 +1,12 @@
 # Versiohistoria
 
+## Työpaja v0.1.1: tutor ei sävellä (Claude, 18.12.2026)
+
+- **Copy for tutor -teksti korjattu** kehittäjän päätöksen mukaiseksi (tutor ei sävellä, ks.
+  [rajapinnat.md](rajapinnat.md)): teksti pyytää nyt tutoria toimimaan opettajana, ei kirjoittamaan
+  sointuja tai ehdottamaan vaihtoehtoja pyytämättä. Aiempi teksti pyysi 1–2 vaihtoehtoa.
+- Työpajan käännös ei enää hae harmoniaytimen JSON-kirjastoa, jota työpaja ei käytä.
+
 ## Harmonia v0.0.11: JSON-takaisinluku ja laskentatarkkuus (GPT, 18.12.2026)
 
 - Nykyisten analyysitulosten ja intervallien JSON-takaisinluku.

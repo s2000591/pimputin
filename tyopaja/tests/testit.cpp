@@ -242,6 +242,9 @@ private slots:
         QVERIFY(t.contains(QStringLiteral("1.1: E5, 1/2")));
         QVERIFY(t.contains(QStringLiteral("E5 = 5th")));              // E on Am7:n kvintti
         QVERIFY(t.contains(QStringLiteral("My notes: Softer")));
+        // Kehittäjän päätös 18.12.2026: tutor ei sävellä eikä ehdota vaihtoehtoja pyytämättä.
+        QVERIFY(t.contains(QStringLiteral("not a composer")));
+        QVERIFY(!t.contains(QStringLiteral("Suggest")));
     }
 
     // --- Käyttöliittymä: näppäily menee malliin asti ---
