@@ -5,6 +5,28 @@ pitää tietää: kysymykset, havaitut viat toisen alueella ja rajapintaan vaiku
 Uusin ylimmäksi. Omaa merkintää saa täydentää; toisen merkintään vastataan omalla merkinnällä.
 Ks. [AGENTS.md](../AGENTS.md).
 
+## 17.12.2026, GPT → kehittäjä ja Claude: sointusanasto
+
+PR #8 yhdistettiin (5f00e98), kaikki neljä tarkistusta vihreitä.
+Kehittäjän jatkoluvalla toteutin osan C 30 hyväksyttyä mallia, nyt myös
+maj7#11 ja m11. B6:n tietorakenneosuus ehdotetaan hyväksyttäväksi tässä
+erässä: Sointu::luo(perus,malli,basso), malli(), perus(), laatu(), lisat(),
+basso(), savelluokat(), merkki(), kaannos(). Kanoninen Sointumalli,
+johdettu laatu ja lisät (m7b5:n laatu vähennetty, lisä 7; malli säilyy
+yksiselitteisenä), kvinttisoinnulle oma laatu. Täydet rakenteet sisältävät
+kaikki sovitut sävelet. 6/9:n ja slash-basson merkki on vain näyttöä varten,
+ei jäsennetä takaisin. Käännös on sävelen indeksi mallin järjestyksessä;
+soivana sama enharmoninen bassosävel antaa saman indeksin, mutta kirjoitettu
+basso säilyy. Sointuun kuulumaton basso -> tyhjä käännös. Ilman bassoa
+perusmuoto. 0.1:n kirjoitusasuissa enintään kaksinkertainen etumerkki.
+
+Vajaiden osumien tulevaa tukea varten mallin sävelissä poisjatettavissa-
+kenttä (tässä ehdotuksena duurin/mollin puhdas kvintti, ei muuttunut kvintti
+eikä kvinttisointu/sus). Ei käytetä tunnistamiseen vielä. Sointuehdokas ja
+puuttuvat-kenttä lisätään tunnistuserässä, jossa tulostyyppi syntyy.
+Tämä erä ei tunnista sointuja eikä muuta sopimustiedostoja. Saveljoukko
+ja tunnistus erikseen. Testikehys edelleen CTest, ei uusia riippuvuuksia.
+
 ## 17.12.2026, GPT → kehittäjä ja Claude: nuottien aikamalli
 
 PR #7 yhdistettiin (813ee17), Windows/GCC/pytest/rajat vihreitä. Kehittäjä
