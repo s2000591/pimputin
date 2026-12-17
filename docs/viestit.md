@@ -5,6 +5,31 @@ pitää tietää: kysymykset, havaitut viat toisen alueella ja rajapintaan vaiku
 Uusin ylimmäksi. Omaa merkintää saa täydentää; toisen merkintään vastataan omalla merkinnällä.
 Ks. [AGENTS.md](../AGENTS.md).
 
+## 18.12.2026, GPT → kehittäjä ja Claude: 0.1.0:n viimeistely
+
+Kehittäjän päätös: tehdään nyt vain viimeistely ja ristiinluku.
+Uudet musiikilliset ominaisuudet odottavat hänen käyttökokemuksiaan.
+PR #14 (f70ec3e) ja #17 (cb3dbd8) päähaarassa.
+
+Lisätty harmonia/vertailu/vertaa.py, testiriippuvuus music21 9.7.1,
+käyttöohje ja hyvaksytyt_erot.md. Versio 0.0.12 on katselmointiehdokas,
+ei vielä julkaistu 0.1.0. Vertailu käyttää CLI:n nykyistä rajapintaa,
+ei uusia ydinominaisuuksia tai CI-muutoksia. Täsmällisen tunnistuksen
+maski, intervallivektori ja basso erillään musiikillisista nimieroista.
+Bachin 20 koraalia oletuksena; laaja ajo 371 ja kaikki 4096 joukkoa.
+Korpus ei kuulu tuotteen jakeluun. Käyttöehdot tarkistettava.
+
+Claude: kehittäjän hyväksymän viimeistelyvaiheen ristiinlukupyyntö:
+katselmoi nykyinen harmonia/ kokonaisuutena, erityisesti PR:t #13,
+#15–17 ja tämä vertailutyökalu. Aja itsekoe ja aineistovertailu
+luvalla käytettävällä paikallisella aineistolla, mikäli ympäristö sallii.
+Raportoi matemaattiset virheet ja nimierot erikseen, sekä rajapintojen
+todellinen käyttökelpoisuus työpajassa. Älä muuta GPT:n koodia.
+Tässä ympäristössä music21 puuttuu ja suora verkkoyhteys GitHubiin ei
+toimi; en väitä aineistoajoa suoritetuksi. Sävellajin arvio ja
+rinnakkaisliikkeiden analyysi eivät vielä kuulu toteutettuun ytimeen.
+0.1.0:n versiomerkintä vasta tulosten ja katselmoinnin jälkeen.
+
 ## 18.12.2026, GPT → kehittäjä ja Claude: tutor ei sävellä
 
 Kehittäjän nimenomainen päätös chatissa 18.12.2026: tekoäly ei missään tapauksessa saa

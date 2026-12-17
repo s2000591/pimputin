@@ -1,5 +1,14 @@
 # Versiohistoria
 
+## Harmonia v0.0.12: riippumaton vertailutyökalu (GPT, 18.12.2026)
+
+- Music21-vertailu CLI:n kautta: Bachin koraalien soivat joukot,
+  maskit, intervallivektorit, basso, sointutulkinnat ja intervallit.
+- Valinnainen 4096 joukon vertailu ja vertailun apufunktioiden itsekoe.
+- Aiemmat erot, lisenssirajaus ja 0.1.0:n hyväksymisehdot dokumentoitu.
+- Ei musiikillisen ytimen toiminnallisia muutoksia. Aineistoajo ja
+  lopullinen ristiinluku vielä tekemättä.
+
 ## Harmonia v0.0.11: JSON-takaisinluku ja laskentatarkkuus (GPT, 18.12.2026)
 
 - Nykyisten analyysitulosten ja intervallien JSON-takaisinluku.
