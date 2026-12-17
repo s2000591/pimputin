@@ -103,7 +103,8 @@ tarkistetaan myös koneellisesti.
 
 - **Selkeää, luettavaa koodia:** kehittäjä oppii siitä. Kommentit suomeksi: mitä tämä tekee ja
   miksi. Tunnisteet suomeksi kuten muussa koodissa (`savel`, `sointu`, `tahtilaji`).
-- **Käyttöliittymän tekstit englanniksi**, dokumentit suomeksi.
+- **Käyttöliittymän tekstit englanniksi**, dokumentit suomeksi. **Sävelten nimet englantilaisittain**
+  kaikkialla (B ja Bb, ei H ja B; kehittäjän päätös 17.12.2026).
 - **Logiikka erillään piirtämisestä ja verkosta.** Ytimet ovat puhtaita funktioita ja
   tietorakenteita: ei ikkunoita, ei tiedostoja, ei verkkoa, ei kielimallikutsuja.
 - **Jokaisella logiikan osalla on testi.** Uusi riippuvuus kirjataan perusteluineen
@@ -131,6 +132,8 @@ tarkistetaan myös koneellisesti.
   kehittäjän testattavaksi (ääni, MIDI-laite, ikkunan ulkoasu Windowsissa).
 
 ## C++-koodin säännöt (harmonia)
+
+Kehittäjä hyväksyi nämä 17.12.2026.
 
 - **C++20 ja CMake**, kääntyy Windowsilla (MSVC) ja Linuxilla (GCC). Kehittäjän kone on Windows,
   joten automaattinen testiajo kääntää ja testaa molemmilla.
