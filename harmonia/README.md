@@ -1,4 +1,4 @@
-# Harmonia 0.0.10 – JSON-sovitin
+# Harmonia 0.0.11 – JSON-sovitin
 
 Itsenäinen C++20-harmoniaydin. Ei verkkoa ajon aikana, ei Qt:ta.
 JSON-sovitin käyttää nlohmann/json 3.11.3:a (MIT); CMake lataa
@@ -80,6 +80,16 @@ Muut rajoitteet eivät ole vielä tuettuja.
 
 Sovitin lukee ja kirjoittaa nykyiset työkalujen syötetyypit (Savel,
 Savelluokka, Murtoluku, Nuotti, Savellaji, Sointu, Tyyli, Sointurajoitteet).
-Analyysitulokset kirjoitetaan JSONiksi; niiden erillinen takaisinluku,
-Intervalli-arvon takaisinluku ja tulevien tietorakenteiden muunnokset
-jäävät seuraavaan erään. Ei Python-integraatiota vielä.
+Myös Intervalli, Tunnistusasetukset, Perustelu, Sointuehdokas, Saveljoukko,
+NuotinRooli ja Sointuehdotus voidaan lukea takaisin C++-rajapinnassa.
+Saveljoukko tarkistetaan laskemalla uudelleen neljällä tuetulla
+tunnistusasetusten yhdistelmällä; vanhaa JSON-muotoa ei muuteta.
+Yksittäisistä ehdotuksista tarkistetaan rakenteet, pistesumma ja sointuasteet.
+Ilman alkuperäistä kyselyväliä ja tyyliä niiden laskentaa ei voi todentaa
+kokonaan. Takaisinluku koskee nykyisen ytimen tuottamia tuloksia.
+Ei Python-integraatiota eikä tulevien tietorakenteiden muunnoksia vielä.
+
+Sointuehdotusten roolikohtaiset kestot summataan ensin murtolukuina.
+Jos supistettu summa ei mahdu 32-bittiseen Murtolukuun, käytetään
+järjestettyä kompensoitua liukulukusummaa; validia kyselyä ei hylätä
+pelkän summan vuoksi. Pisteet ovat edelleen liukulukuja.

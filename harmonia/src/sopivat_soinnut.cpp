@@ -27,6 +27,30 @@ double lukuna(Murtoluku arvo) noexcept {
     return static_cast<double>(arvo.osoittaja())/arvo.nimittaja();
 }
 
+// Summataan saman roolin tarkat kestot ensin. Jos supistettu summa ei
+// mahdu Murtolukuun (esim. suuret keskenään jaottomat nimittäjät), käytetään
+// kompensoitua liukulukusummaa. Järjestys on aina sama, ei syötteen järjestys.
+double osuus(std::vector<Murtoluku>& kestot,Murtoluku kyselykesto) {
+    std::sort(kestot.begin(),kestot.end());
+    Murtoluku summa;
+    bool tarkka=true;
+    for (const auto& kesto:kestot) {
+        const auto uusi=summa.lisaa(kesto);
+        if (!uusi) { tarkka=false; break; }
+        summa=*uusi;
+    }
+    const double aika=lukuna(kyselykesto);
+    if (tarkka) return lukuna(summa)/aika;
+    double arvo=0, korjaus=0;
+    for (const auto& kesto:kestot) {
+        const double lisays=lukuna(kesto)/aika-korjaus;
+        const double uusi=arvo+lisays;
+        korjaus=(uusi-arvo)-lisays;
+        arvo=uusi;
+    }
+    return arvo;
+}
+
 struct Peitto {
     Nuotti nuotti;
     Murtoluku kesto;
@@ -77,7 +101,6 @@ Sointuehdotukset sopivat_soinnut(std::span<const Nuotti> melodia,
     }
     Sointuehdotukset tulos;
     if (peitot.empty()) return tulos;
-    const double aika=lukuna(kesto);
     // Säveljoukko muodostetaan vain kyselyvälin kanssa leikkaavista nuoteista.
     std::array<bool,12> melodian_luokat{};
     for (const auto& peitto : peitot)
@@ -101,15 +124,17 @@ Sointuehdotukset sopivat_soinnut(std::span<const Nuotti> melodia,
                 if (rajoitteet.vain_diatoniset && ulkopuolisia!=0) continue;
 
                 Sointuehdotus ehdotus{*sointu,0.0,{},{}};
-                double sopivat=0.0, enharmoniset=0.0, muut=0.0;
+                std::vector<Murtoluku> sopivat_kestot, enharmoniset_kestot, muut_kestot;
                 for (const auto& peitto : peitot) {
                     const auto rooli=arvioi(peitto,*sointu,savelet);
-                    const double osuus=lukuna(peitto.kesto)/aika;
-                    if (!rooli.sointuaste) muut+=osuus;
-                    else if (rooli.kirjoitusasu_tasmaa) sopivat+=osuus;
-                    else enharmoniset+=osuus;
+                    if (!rooli.sointuaste) muut_kestot.push_back(peitto.kesto);
+                    else if (rooli.kirjoitusasu_tasmaa) sopivat_kestot.push_back(peitto.kesto);
+                    else enharmoniset_kestot.push_back(peitto.kesto);
                     ehdotus.roolit.push_back(rooli);
                 }
+                const double sopivat=osuus(sopivat_kestot,kesto);
+                const double enharmoniset=osuus(enharmoniset_kestot,kesto);
+                const double muut=osuus(muut_kestot,kesto);
                 // Samanaikaiset nuotit arvioidaan erikseen; osuuksien summa
                 // voi olla yli 1. Taukoa ei täytetä tekaistuilla nuoteilla.
                 if (sopivat>0.0) lisaa_perustelu(ehdotus,"sointusavel",sopivat*tyyli.sointusavel);

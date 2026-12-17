@@ -23,6 +23,23 @@ std::optional<Tyyli> tyyli_jsonista(const Json& arvo);
 // Esim. {"vain_diatoniset":true,"perus":"C"}; tuntematon avain hylätään.
 std::optional<Sointurajoitteet> rajoitteet_jsonista(const Json& arvo);
 
+// Tulosten takaisinluku. Esim. intervalli {"askelero":2,"puolisavelet":3};
+// annetut johdetut kentät tarkistetaan.
+std::optional<Intervalli> intervalli_jsonista(const Json& arvo);
+// Esim. {"tekija":"sointusavel","paino":1.0}; äärellinen paino.
+std::optional<Perustelu> perustelu_jsonista(const Json& arvo);
+// Esim. tunnista_sointu-komennon tuloslistan yksittäinen alkio.
+std::optional<Sointuehdokas> sointuehdokas_jsonista(const Json& arvo);
+// Esim. analysoi_saveljoukko-komennon koko tulos; tarkistetaan uudelleen.
+std::optional<Saveljoukko> saveljoukko_jsonista(const Json& arvo);
+// Esim. sointuehdotuksen roolit-listan alkio, aikapeitto > 0.
+std::optional<NuotinRooli> nuotinrooli_jsonista(const Json& arvo);
+// Esim. sopivat_soinnut-komennon tuloslistan alkio.
+std::optional<Sointuehdotus> sointuehdotus_jsonista(const Json& arvo);
+// Esim. {"salli_vajaat":true}, puuttuvat asetukset oletusarvoilla.
+std::optional<Tunnistusasetukset> tunnistusasetukset_jsonista(const Json& arvo);
+Json jsoniksi(const Tunnistusasetukset& arvo);
+
 // Kanoninen JSON-esitys. Esimerkit vastaavat yllä olevia syötteitä.
 // Soinnun johdetut kentät ovat mukana, eikä merkkiä jäsennetä.
 Json jsoniksi(const Savel& arvo);

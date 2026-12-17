@@ -15,6 +15,22 @@ bool puhdasryhma(int asteet) noexcept {
 }
 }
 
+std::optional<Intervalli> Intervalli::luo(int askelero,int puolisavelet) noexcept {
+    // Sama kelvollisuus kuin valilla(): rajattu haku löytää todistajan.
+    // Tarkistus käyttää transponointia, joten äärirajat ja kirjoitusasut
+    // eivät tarvitse toista erillistä sääntöjärjestelmää.
+    if (askelero < -83 || askelero > 83 || puolisavelet < -127 || puolisavelet > 127)
+        return std::nullopt;
+    for (char kirjain:kirjaimet)
+        for (int muunnos=-2;muunnos<=2;++muunnos)
+            for (int oktaavi=-2;oktaavi<=9;++oktaavi) {
+                const auto alku=Savel::luo(kirjain,muunnos,oktaavi);
+                if (alku && transponoi(*alku,askelero,puolisavelet))
+                    return Intervalli(askelero,puolisavelet);
+            }
+    return std::nullopt;
+}
+
 Intervalli Intervalli::valilla(const Savel& alku, const Savel& loppu) noexcept {
     return Intervalli(loppu.diatoninen() - alku.diatoninen(), loppu.midi() - alku.midi());
 }

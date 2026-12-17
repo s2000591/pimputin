@@ -59,6 +59,7 @@ int main() {
         tarkista(a.has_value() && b.has_value(), "esimerkin jasennys");
         if (!a || !b) continue;
         const auto i = Intervalli::valilla(*a,*b);
+        tarkista(Intervalli::luo(e.askel,e.puolisavelet)==i,"intervallin luonti erotuksista");
         tarkista(i.askelero()==e.askel && i.puolisavelet()==e.puolisavelet, e.loppu);
         tarkista(i.asteet()==e.asteet && i.poikkeama()==e.poikkeama, e.loppu);
         tarkista(i.laatu()==e.laatu && i.kertaluku()==e.kertaluku, e.loppu);
@@ -82,6 +83,10 @@ int main() {
     tarkista(!transponoi(*c,0,std::numeric_limits<int>::min()), "midi alivuoto");
     tarkista(!transponoi(*savel_nimesta("C-1"),-1,-1), "MIDI alaraja");
     tarkista(!transponoi(*savel_nimesta("G9"),1,1), "MIDI ylaraja");
+
+    tarkista(!Intervalli::luo(0,5) && !Intervalli::luo(1,127),"mahdottomat erotukset");
+    tarkista(!Intervalli::luo(std::numeric_limits<int>::min(),0),"luonnin alaraja");
+    tarkista(!Intervalli::luo(0,std::numeric_limits<int>::max()),"luonnin ylaraja");
 
     // Jokainen kelvollinen kirjoitusasu ja jokainen järjestetty sävelpari.
     std::vector<Savel> savelet;
