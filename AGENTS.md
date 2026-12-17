@@ -74,6 +74,13 @@ tarkistetaan myös koneellisesti.
   `pull_request_target` ei käynnistynyt tässä repossa). Tarkistus suojaa siis vahingoilta ja
   yli-innokkuudelta, ei tahalliselta kiertämiseltä. Siksi kehittäjä katsoo jokaisen
   `.github/`-kansioon koskevan muutoksen itse ennen merkinnän lisäämistä.
+- **Päähaaran suojaus** (kehittäjä kytkee repon asetuksista; lupa 17.12.2026): `main`-haaraan
+  ei työnnetä suoraan, vaan kaikki tulee pull requestina, ja tarkistusten `pytest` ja `rajat`
+  pitää olla vihreät ennen yhdistämistä. Hyväksyviä katselmuksia ei vaadita (kehittäjä on ainoa
+  ihminen), ja suojaus koskee myös ylläpitäjää. Kun harmoniaytimen testiajo on olemassa,
+  kehittäjä lisää sen vaadittuihin tarkistuksiin.
+- **Ei `[skip ci]` pull requesteissa:** se ohittaa vaaditut tarkistukset, jolloin pull request jää
+  odottamaan ikuisesti.
 - **Tarkistusta ei kierretä:** ei toisella haaranimellä, ei jakamalla muutosta osiin, ei
   rakentamalla omaan moduuliin viritystä, joka paikkaa toisen moduulin vian.
 - **Ristiinluku:** kehittäjän pyynnöstä toinen tekoäly lukee toisen pull requestin ja raportoi
