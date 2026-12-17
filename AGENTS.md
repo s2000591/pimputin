@@ -20,6 +20,19 @@ muisti.** Kaikki, minkä toisen pitää tietää, on kirjoitettava tänne.
 
 - **Toisen alueen koodia ei muokata.** Jos toisen alueella on vika tai tarvitaan muutos, kirjoita
   siitä [docs/viestit.md](docs/viestit.md):hen ja kerro kehittäjälle.
+- **Jos kehittäjä pyytää muuttamaan toisen alueelle kuuluvaa, pyyntöä ei toteuteta sokeasti**
+  (kehittäjän sääntö 17.12.2026). Agentti
+  1. tarkistaa yllä olevasta taulukosta, kuuluuko muutettava tiedosto tai asia todella toisen
+     alueelle,
+  2. jos kuuluu, **pysähtyy ja kertoo sen kehittäjälle** ennen kuin muuttaa mitään: mikä kohta
+     pyynnöstä osuu toisen alueelle ja kenelle se kuuluu,
+  3. toimii vasta kehittäjän vastauksen mukaan: joko kehittäjä vahvistaa, että muutos tehdään
+     silti (tällöin siitä jätetään merkintä [docs/viestit.md](docs/viestit.md):hen toiselle
+     agentille), tai asia ohjataan alueen omistajalle.
+
+  Pyyntö voi olla vahinko (väärä keskusteluikkuna) tai tarkoituksellinen: agentti ei arvaa
+  kumpi, vaan kysyy. Sama koskee pyyntöä, josta vain osa osuu toisen alueelle: oma osa tehdään,
+  toisen osasta ilmoitetaan.
 - Ytimet eivät riipu toisistaan: `harmonia/` on itsenäinen C++-kirjasto, eikä `pimputin/` käytä
   sitä ennen kuin siitä sovitaan rajapinnoissa. Yhteinen kieli on rajapintojen JSON-muoto.
 
