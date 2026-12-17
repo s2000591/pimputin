@@ -5,7 +5,8 @@ Käyttö:  python .github/rajat.py HAARA tiedostolista.txt [merkintä ...]
 Haaran nimen alku kertoo, kumpi tekoäly muutoksen teki: claude/... tai gpt/... . Tarkistus
 epäonnistuu, jos muutos koskee toisen aluetta, tai jos se koskee sopimustiedostoja ilman
 kehittäjän merkintää. Tämä tiedosto ajetaan aina päähaarasta (ei muutoshaarasta), joten
-tarkistusta ei voi ohittaa muuttamalla sitä samassa pull requestissa.
+sääntöjä ei voi löysätä samassa pull requestissa. Työnkulkutiedostot tulevat muutoshaarasta,
+joten kaikki .github/-kansion muutokset lasketaan sopimusmuutoksiksi.
 """
 import sys
 
@@ -15,8 +16,8 @@ KIELLETYT = {
     "gpt": ["pimputin/", "tests/", "tyokalut/"],
 }
 # Sopimukset ja itse tarkistus: muutos vaatii aina kehittäjän hyväksynnän, tekijästä riippumatta.
-SOPIMUKSET = ["AGENTS.md", "CLAUDE.md", "docs/rajapinnat.md", ".github/rajat.py",
-              ".github/workflows/rajat.yml", ".github/CODEOWNERS"]
+SOPIMUKSET = ["AGENTS.md", "CLAUDE.md", "docs/rajapinnat.md"]
+SOPIMUSKANSIOT = [".github/"]
 # Kehittäjä lisää tämän merkinnän (label) pull requestiin, kun hän hyväksyy sopimusmuutoksen.
 # Tekoälyt eivät lisää sitä itse.
 HYVAKSYNTA = "kehittaja-ok"
@@ -31,7 +32,8 @@ def tarkista(haara: str, tiedostot: list, merkinnat: list) -> list:
             if t.startswith(kielletty):
                 rikkomukset.append(f"{t}: haara '{haara}' ei saa muuttaa kansiota {kielletty} "
                                    f"(toisen vastuualue; kirjaa asia docs/viestit.md:hen)")
-        if t in SOPIMUKSET and HYVAKSYNTA not in merkinnat:
+        sopimus = t in SOPIMUKSET or any(t.startswith(k) for k in SOPIMUSKANSIOT)
+        if sopimus and HYVAKSYNTA not in merkinnat:
             rikkomukset.append(f"{t}: sopimustiedoston muutos vaatii kehittäjän hyväksynnän "
                                f"(merkintä '{HYVAKSYNTA}' pull requestiin)")
     return rikkomukset

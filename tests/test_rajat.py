@@ -23,5 +23,7 @@ def test_sopimukset_vaativat_kehittajan_merkinnan():
     for haara in ("claude/x", "gpt/x", "kehittajan-oma"):
         assert len(rajat.tarkista(haara, ["AGENTS.md", ".github/rajat.py"], [])) == 2
         assert rajat.tarkista(haara, ["AGENTS.md", ".github/rajat.py"], ["kehittaja-ok"]) == []
+    # Kaikki .github/-kansion muutokset ovat sopimusmuutoksia (myös uusi työnkulku).
+    assert len(rajat.tarkista("gpt/ci", [".github/workflows/harmonia.yml", "harmonia/CMakeLists.txt"], [])) == 1
     # Merkintä ei silti päästä toisen alueelle.
     assert len(rajat.tarkista("gpt/x", ["pimputin/taito.py"], ["kehittaja-ok"])) == 1

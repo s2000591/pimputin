@@ -1,12 +1,13 @@
 # Vastuualueiden rajatarkistus (ks. AGENTS.md).
 #
-# pull_request_target ajaa tämän tiedoston ja .github/rajat.py:n päähaarasta, ei muutoshaarasta.
-# Siksi tarkistusta ei voi ohittaa muuttamalla sitä samassa pull requestissa. Muutoshaaran koodia
-# ei haeta eikä ajeta lainkaan: tarkistus lukee vain listan muuttuneista tiedostoista.
+# Tarkistuskoodi (.github/rajat.py) haetaan päähaarasta, ei muutoshaarasta, joten sitä ei voi
+# löysätä samassa pull requestissa. Itse tämä työnkulkutiedosto tulee kuitenkin muutoshaarasta
+# (GitHubin pull_request_target ei käynnistynyt tässä repossa), joten tarkistus liputtaa kaikki
+# .github/-kansion muutokset kehittäjän hyväksyttäviksi.
 name: Rajat
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled]
 
 permissions:
@@ -23,6 +24,8 @@ jobs:
       HAARA: ${{ github.event.pull_request.head.ref }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.ref }}     # päähaaran versio tarkistuksesta
       - name: Muuttuneet tiedostot ja merkinnat
         run: |
           gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)' > /tmp/tiedostot.txt
