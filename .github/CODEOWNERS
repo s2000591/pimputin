@@ -1,0 +1,7 @@
+# Sopimustiedostot ja rajatarkistus kuuluvat kehittäjälle (ks. AGENTS.md).
+/AGENTS.md                      @s2000591
+/CLAUDE.md                      @s2000591
+/docs/rajapinnat.md             @s2000591
+/.github/rajat.py               @s2000591
+/.github/workflows/rajat.yml    @s2000591
+/.github/CODEOWNERS             @s2000591

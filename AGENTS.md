@@ -58,6 +58,24 @@ lisäyksen. Hiljaa tehty tarkennus on sääntörikkomus, vaikka se olisi sisäll
 5. **Viesti toiselle:** kun teet jotain, mikä vaikuttaa toiseen (uusi funktio rajapinnassa,
    havaittu vika, kysymys), lisää päivätty merkintä [docs/viestit.md](docs/viestit.md):hen.
 
+## Tekniset rajat (kehittäjän lupa 17.12.2026)
+
+Ohjeet eivät yksin riitä: tekoäly voi lipsua säännöistä hyvässäkin tarkoituksessa. Siksi rajat
+tarkistetaan myös koneellisesti.
+
+- **Rajatarkistus** (`.github/workflows/rajat.yml` ja `.github/rajat.py`) ajetaan jokaiselle pull
+  requestille. `claude/`-haara ei saa koskea kansioon `harmonia/`, eikä `gpt/`-haara kansioihin
+  `pimputin/`, `tests/` ja `tyokalut/`. Tarkistus ajetaan aina päähaaran versiona, joten sitä ei
+  voi ohittaa muuttamalla sitä samassa pull requestissa.
+- **Sopimustiedostot** (`AGENTS.md`, `CLAUDE.md`, `docs/rajapinnat.md`, itse tarkistus ja
+  `.github/CODEOWNERS`) vaativat kehittäjän hyväksynnän: tarkistus menee läpi vasta, kun kehittäjä
+  on lisännyt pull requestiin merkinnän `kehittaja-ok`. **Tekoäly ei lisää merkintää itse.**
+- **Tarkistusta ei kierretä:** ei toisella haaranimellä, ei jakamalla muutosta osiin, ei
+  rakentamalla omaan moduuliin viritystä, joka paikkaa toisen moduulin vian.
+- **Ristiinluku:** kehittäjän pyynnöstä toinen tekoäly lukee toisen pull requestin ja raportoi
+  kehittäjälle: tekeekö muutos sen, mitä luvattiin, onko mukana pyytämätöntä (refaktorointeja,
+  lisäominaisuuksia, rajapintamuutoksia) ja onko testejä löysätty. Lukija ei muuta mitään.
+
 ## Koodin säännöt (molemmille)
 
 - **Selkeää, luettavaa koodia:** kehittäjä oppii siitä. Kommentit suomeksi: mitä tämä tekee ja
