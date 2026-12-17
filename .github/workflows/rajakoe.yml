@@ -1,0 +1,8 @@
+name: Rajakoe
+on:
+  pull_request_target:
+jobs:
+  koe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo toimii
