@@ -15,3 +15,5 @@ salaisuudet*
 # C++-käännökset (harmonia)
 build/
 harmonia/build/
+tyopaja/build/
+tyopaja/dist/

@@ -17,6 +17,8 @@ def test_toisen_alue_ei_kelpaa():
     assert len(rajat.tarkista("claude/korjaus", ["harmonia/src/savel.cpp"], [])) == 1
     r = rajat.tarkista("gpt/apu", ["pimputin/teoria.py", "tests/test_logiikka.py", "tyokalut/pdmx/kooste.py"], [])
     assert len(r) == 3 and "toisen vastuualue" in r[0]
+    assert len(rajat.tarkista("gpt/apu", ["tyopaja/src/kappale.cpp"], [])) == 1
+    assert rajat.tarkista("claude/paja", ["tyopaja/src/kappale.cpp"], []) == []
 
 
 def test_sopimukset_vaativat_kehittajan_merkinnan():

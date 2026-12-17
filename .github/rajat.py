@@ -13,7 +13,7 @@ import sys
 # Kenen haara ei saa koskea mihin. Avaimena haaran nimen alkuosa.
 KIELLETYT = {
     "claude": ["harmonia/"],
-    "gpt": ["pimputin/", "tests/", "tyokalut/"],
+    "gpt": ["pimputin/", "tests/", "tyokalut/", "tyopaja/"],
 }
 # Sopimukset ja itse tarkistus: muutos vaatii aina kehittäjän hyväksynnän, tekijästä riippumatta.
 SOPIMUKSET = ["AGENTS.md", "CLAUDE.md", "docs/rajapinnat.md"]
