@@ -1,4 +1,5 @@
 // Työpajan logiikan testit: malli, tallennus, sointumerkit, äänen laskenta ja tutor-teksti.
+#include "harmonia/sointu.h"
 #include "kappale.h"
 #include "paaikkuna.h"
 #include "trackeri.h"
@@ -155,6 +156,34 @@ private slots:
                     QCOMPARE(savelet[i] % 12, s->savelet[i - 1].numero());
             }
         }
+    }
+
+    void jasenninVastaaHarmoniaydinta()
+    {
+        // Väliaikaisen jäsentimen pitää antaa samat kirjoitetut sävelluokat kuin ytimen Sointu.
+        int verrattu = 0;
+        for (const char *pohja : {"C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"}) {
+            const auto perus = luokkaNimesta(QString::fromLatin1(pohja));
+            QVERIFY(perus.has_value());
+            for (const harmonia::SointumallinTiedot &tiedot : harmonia::sointumallit()) {
+                const QString merkki = QString::fromLatin1(pohja)
+                    + QString::fromUtf8(tiedot.paate.data(), qsizetype(tiedot.paate.size()));
+                const auto ydin = harmonia::Sointu::luo(*perus, tiedot.malli);
+                const auto oma = jasennaSointu(merkki);
+                QVERIFY2(oma.has_value(), qPrintable(merkki));
+                if (!ydin)
+                    continue;      // ydin hylkää kirjoitusasut, jotka vaatisivat kolmoisetumerkkejä
+                QStringList a, b;
+                for (const auto &l : ydin->savelluokat())
+                    a << QString::fromStdString(l.nimi());
+                for (const auto &l : oma->savelet)
+                    b << QString::fromStdString(l.nimi());
+                QVERIFY2(a == b, qPrintable(merkki + ": " + a.join(' ') + " / " + b.join(' ')));
+                QCOMPARE(QString::fromStdString(ydin->merkki()), merkki);
+                ++verrattu;
+            }
+        }
+        QVERIFY(verrattu >= 340);
     }
 
     void melodianRooli()

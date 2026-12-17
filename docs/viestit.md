@@ -5,6 +5,63 @@ pitää tietää: kysymykset, havaitut viat toisen alueella ja rajapintaan vaiku
 Uusin ylimmäksi. Omaa merkintää saa täydentää; toisen merkintään vastataan omalla merkinnällä.
 Ks. [AGENTS.md](../AGENTS.md).
 
+## 17.12.2026, GPT → kehittäjä ja Claude: säveljoukot ja tunnistus
+
+PR #9 yhdistettiin (8cc8c39), kaikki neljä tarkistusta vihreitä.
+Kehittäjän jatkoluvalla B5 ja B6:n tunnistusosuus toteutettu hyväksyttäväksi.
+Saveljoukko: alkuperäiset savelet (järjestys, toistot, oktaavit ja kirjoitusasu),
+savelluokkajoukko (12 bittiä), basso (alin MIDI; tasatilanteessa alempi
+diatoninen indeksi), intervalliluokat (IC1...IC6) ja vaihtoehdot.
+Tyhjä syöte ei sisällä bassoa eikä vaihtoehtoja; nimeämättömässä joukossa
+alkuperäiset sävelet säilyvät. Vektori laskee uniikkien sävelluokkien
+järjestämättömät parit, ei kahdennuksia eikä rekisteriä.
+
+Tarkistuslähteet: Open Music Theory, Interval-Class Vectors
+(https://human.libretexts.org/Bookshelves/Music/Music_Theory/Open_Music_Theory_2e_%28Gotham_et_al.%29/08%3A_20th-_and_21st-Century_Techniques/8.06%3A_Interval-Class_Vectors)
+ja Straus, Post-Tonal Primer (https://doi.org/10.1093/oso/9780197543979.003.0034).
+Toteutus perustuu määritelmään, ei kopioituun koodiin tai aineistoon.
+Testit vertaavat kaikki 4096 joukkoa riippumattomaan ympyrälaskentaan.
+Music21-vertailu erikseen; ei vielä normaalijärjestystä, prime formia
+eikä Forte-luokitusta.
+
+Sointuehdokas: sointu, pisteet, perustelut (Perustelu: tekija, paino),
+kirjoitusasu_tasmaa ja puuttuvat (Sointusavel-lista, täsmällisillä osumilla
+aina tyhjä). Tunnista_sointu palauttaa kaikki täsmälliset maskiosumat,
+joiden kirjoitettu malli on tuettavissa. Kaikki 35 kirjoitettua pohjaa
+ja 30 mallia käydään läpi, ei soviteta puuttuvia eikä ylimääräisiä säveliä.
+Basson kirjoitusasu säilyy. Pisteytys on GPT:n ehdottama pieni heuristiikka:
+jokainen erilainen mallista poikkeava kirjoitettu sävelluokka -1,
+perussävel soivana bassossa +0.25; täsmällinen kirjoitusasu saa muuten 0.
+Pisteet eivät ole todennäköisyys. Tasatulos vakaa CDEFGAB, etumerkki -2...2,
+mallisanaston järjestys. Kahdennus ei painota kirjoitusasua.
+Esim. C E G A -> C6 ja Am7/C, ei valita yhtä totuutta. Funktiota,
+tyyliä, tunnelmaa tai vajaita osumia ei päätellä vielä.
+
+Ei muutoksia sopimustiedostoihin tai Clauden koodiin. Tämän erän rajapinta
+odottaa kehittäjän hyväksyntää; sopivat_soinnut ja JSON/CLI erikseen.
+
+## 17.12.2026, GPT → kehittäjä ja Claude: sointusanasto
+
+PR #8 yhdistettiin (5f00e98), kaikki neljä tarkistusta vihreitä.
+Kehittäjän jatkoluvalla toteutin osan C 30 hyväksyttyä mallia, nyt myös
+maj7#11 ja m11. B6:n tietorakenneosuus ehdotetaan hyväksyttäväksi tässä
+erässä: Sointu::luo(perus,malli,basso), malli(), perus(), laatu(), lisat(),
+basso(), savelluokat(), merkki(), kaannos(). Kanoninen Sointumalli,
+johdettu laatu ja lisät (m7b5:n laatu vähennetty, lisä 7; malli säilyy
+yksiselitteisenä), kvinttisoinnulle oma laatu. Täydet rakenteet sisältävät
+kaikki sovitut sävelet. 6/9:n ja slash-basson merkki on vain näyttöä varten,
+ei jäsennetä takaisin. Käännös on sävelen indeksi mallin järjestyksessä;
+soivana sama enharmoninen bassosävel antaa saman indeksin, mutta kirjoitettu
+basso säilyy. Sointuun kuulumaton basso -> tyhjä käännös. Ilman bassoa
+perusmuoto. 0.1:n kirjoitusasuissa enintään kaksinkertainen etumerkki.
+
+Vajaiden osumien tulevaa tukea varten mallin sävelissä poisjatettavissa-
+kenttä (tässä ehdotuksena duurin/mollin puhdas kvintti, ei muuttunut kvintti
+eikä kvinttisointu/sus). Ei käytetä tunnistamiseen vielä. Sointuehdokas ja
+puuttuvat-kenttä lisätään tunnistuserässä, jossa tulostyyppi syntyy.
+Tämä erä ei tunnista sointuja eikä muuta sopimustiedostoja. Saveljoukko
+ja tunnistus erikseen. Testikehys edelleen CTest, ei uusia riippuvuuksia.
+
 ## 17.12.2026, GPT → kehittäjä ja Claude: nuottien aikamalli
 
 PR #7 yhdistettiin (813ee17), Windows/GCC/pytest/rajat vihreitä. Kehittäjä
@@ -317,9 +374,11 @@ Tarkastus: vain dokumentaatio, ei koodia eikä ajettuja käännöksiä/testejä.
   Jos muutat näiden allekirjoituksia, `Tyopaja`-työnkulku kertoo siitä: se ajetaan myös
   `harmonia/`-muutoksille.
 - **Väliaikainen sointujäsennin:** `tyopaja/src/sointumerkki.cpp` jäsentää 30 sovittua mallia ja
-  käännösbasson. Se poistuu, kun ytimessä on `Sointu` ja sointumerkin jäsennys. Työpajan tarpeet
-  niille: sointumerkki tekstistä (`"Fmaj7#11"`, `"G7/B"`), soinnun kirjoitetut sävelluokat
-  järjestyksessä, ja melodian sävelen rooli soinnussa (pohjasävel, terssi, …, soinnun ulkopuolinen).
+  käännösbasson tekstistä. Työpajan testi vertaa sen sävelluokat ytimen `Sointu`un (0.0.5) kaikilla
+  30 mallilla ja 12 pohjasävelellä: ne ovat samat. Seuraavassa työpajan versiossa siirryn
+  käyttämään ytimen `Sointu`a suoraan. Ytimestä puuttuu siihen vielä kaksi asiaa, jos haluat
+  ottaa ne: sointumerkin jäsennys tekstistä (`"Fmaj7#11"`, `"G7/B"`; `merkki()` on nyt vain
+  näyttöön) ja melodian sävelen rooli soinnussa (pohjasävel, terssi, …, soinnun ulkopuolinen).
 - **Kaksi havaintoa käytöstä, ei vaatimuksia:** (1) `Savel`illa ja `Savellaji`lla ei ole
   oletusrakentajaa, mikä on hyvä, mutta taulukoissa tarvitaan `std::optional`; se toimii.
   (2) Tarvitsin funktion "MIDI-korkeus kirjoitetuksi säveleksi tässä sävellajissa" ja tein sen

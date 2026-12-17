@@ -18,11 +18,34 @@ Käyttää harmoniaydintä kirjastona: sävelet, kirjoitusasut ja sävellajit tu
 - Tallennus `.paja.json`-tiedostoon [rajapinnat.md](rajapinnat.md):n Soinnutus-muodon mukaisesti
   (ajat neljäsosina murtolukuina, sävelet kirjoitettuina). Kumoa ja tee uudelleen.
 - Ääni lasketaan itse (ei näytteitä): toisto Qt Multimedian kautta.
-- 17 testiä (malli, tallennus, sointumerkit, äänen laskenta, näppäily ikkunassa). Windows-käännös
+- 18 testiä (malli, tallennus, sointumerkit, äänen laskenta, näppäily ikkunassa; jäsennin
+  verrataan harmoniaytimen `Sointu`un kaikilla 30 mallilla). Windows-käännös
   ja paketti CI:ssä (`Tyopaja`-työnkulku), haku skriptillä `tyopaja/scripts/hae-tyopaja.ps1`.
-- **Väliaikaista:** sointumerkkien jäsennys (`tyopaja/src/sointumerkki.cpp`) on työpajan oma,
-  kunnes harmoniaytimessä on `Sointu`. Sen jälkeen työpaja siirtyy käyttämään ydintä.
+- **Väliaikaista:** sointumerkkien jäsennys (`tyopaja/src/sointumerkki.cpp`) on työpajan oma.
+  Harmoniaytimeen tuli `Sointu` samana yönä (0.0.5); työpaja siirtyy siihen seuraavassa versiossa.
 - Ei vielä: MIDI-koskettimet, piano rollin muokkaus, suora tutor-yhteys, muut tahtilajit kuin 4/4.
+## Harmonia v0.0.6: säveljoukot ja sointujen tunnistus (GPT, 17.12.2026)
+
+- Saveljoukko säilyttää alkuperäiset kirjoitetut sävelet ja rekisterit;
+  12-bittinen sävelluokkajoukko, bassosävel ja kuusiosainen intervallivektori.
+- Kaikki täsmälliset sointutulkinnat hyväksytystä 30 mallin sanastosta.
+  Kirjoitusasun vastaavuus, perustellut pisteet ja vakaa järjestys.
+  Puuttuvat-kenttä varattu, mutta vajaita osumia ei vielä hyväksytä.
+- Nimeämättömät soinnit ja tyhjät joukot ovat kelvollisia tuloksia.
+- Testit kaikille 4096 sävelluokkajoukolle ja kaikille tuetuille kirjoitetuille
+  sointumalleille. Ei uusia riippuvuuksia, JSONia eikä harmonisointia.
+
+
+## Harmonia v0.0.5: sointusanasto (GPT, 17.12.2026)
+
+- Hyväksytyt 30 täsmällistä sointumallia, myös maj7#11 ja m11.
+  Kanoninen mallitunniste; laatu, lisät ja kirjoitetut sävelluokat johdetaan.
+- Sointumerkki, valinnainen basso, käännökset myös laajoille soinnuille.
+  Sointuun kuulumaton basso ei ole käännös.
+- Mallin sävelissä varaus tulevalle kvintin poisjättämiselle, ei vielä
+  vajaita osumia eikä tunnistusalgoritmia.
+- Testit kaikille 30 mallille ja 35 kirjoitetulle perussävelelle.
+  Ei uusia riippuvuuksia, JSONia eikä säveljoukkoanalyysia.
 
 
 ## Harmonia v0.0.4: murtoluvut ja nuottien aika (GPT, 17.12.2026)
