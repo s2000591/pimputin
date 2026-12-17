@@ -1,4 +1,4 @@
-# Harmonia 0.0.8 – JSON-sovitin
+# Harmonia 0.0.9 – JSON-sovitin
 
 Itsenäinen C++20-harmoniaydin. Ei verkkoa ajon aikana, ei Qt:ta.
 JSON-sovitin käyttää nlohmann/json 3.11.3:a (MIT); CMake lataa
@@ -58,8 +58,15 @@ ristiriita hylätään. Merkkiä ei jäsennetä.
 
 Tyylissä sallitut_mallit: null/puuttuva = kaikki, [] = ei yhtään.
 Painot: sointusavel, enharmoninen_sointusavel, mahdollinen_hajasavel,
-savellajin_ulkopuolinen. Rajoitteet: vain_diatoniset (bool), perus
-(kirjoitettu sävelluokka tai null). Muut rajoitteet eivät ole vielä tuettuja.
+savellajin_ulkopuolinen. Uudet tyylipainot: monimutkaisuus (-0.08 per
+kolmannen ylittävä mallisävel), melodian_ulkopuolinen_sointusavel (-0.02 per
+soinnun sävelluokka, jota leikkaavissa nuoteissa ei ole), mallipainot
+(objekti, mallin tunniste -> lisäpaino; oletus {"5":-0.06,"sus2":-0.03,"sus4":-0.03}).
+Tyhjä mallipaino-objekti poistaa oletuspainot. Painot ovat säädettävissä.
+Rajoitteet: vain_diatoniset (bool), perus (kirjoitettu sävelluokka tai null),
+vaadi_sointusavel (oletus true), vahimmaispisteet (luku tai null), enintaan
+(ei-negatiivinen kokonaisluku tai null). Tulosraja leikkaa pistejärjestetyn listan.
+Muut rajoitteet eivät ole vielä tuettuja.
 
 Sovitin lukee ja kirjoittaa nykyiset työkalujen syötetyypit (Savel,
 Savelluokka, Murtoluku, Nuotti, Savellaji, Sointu, Tyyli, Sointurajoitteet).

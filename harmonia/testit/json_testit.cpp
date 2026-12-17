@@ -73,5 +73,22 @@ int main() {
     tarkista(aja_json("sopivat_soinnut",R"({"schema":1,"melodia":[],"alku":"0","kesto":"1","rajoitteet":{"vain_diatoniset":true}})")["virhe"]["koodi"]=="savellaji_puuttuu","ytimen virhe");
     tarkista(aja_json("sanasto",std::string(1024u*1024u+1u,' '))["ok"]==false,"kokoraja");
     tarkista(aja_json("sanasto",std::string(70,'[')+std::string(70,']'))["ok"]==false,"syvyysraja");
+    const auto uusi_tyyli=tyyli_jsonista(Json::parse(R"({"monimutkaisuus":0.2,"melodian_ulkopuolinen_sointusavel":0,"mallipainot":{"m":0.5}})"));
+    tarkista(uusi_tyyli && uusi_tyyli->mallipainot.size()==1 &&
+        uusi_tyyli->monimutkaisuus==0.2 && uusi_tyyli->mallipainot.at(Sointumalli::molli)==0.5,"uusi tyylidata");
+    if (uusi_tyyli) {
+        const auto t=tyyli_jsonista(jsoniksi(*uusi_tyyli));
+        tarkista(t && jsoniksi(*t)==jsoniksi(*uusi_tyyli),"uuden tyylin kierros");
+    }
+    tarkista(!tyyli_jsonista(Json::parse(R"({"mallipainot":{"tuntematon":1}})")),"tuntematon mallipaino");
+    const auto uusi_raja=rajoitteet_jsonista(Json::parse(R"({"vaadi_sointusavel":false,"vahimmaispisteet":-0.5,"enintaan":5})"));
+    tarkista(uusi_raja && !uusi_raja->vaadi_sointusavel && uusi_raja->enintaan==5 &&
+        uusi_raja->vahimmaispisteet==-0.5,"uudet rajoitteet");
+    if (uusi_raja) {
+        const auto t=rajoitteet_jsonista(jsoniksi(*uusi_raja));
+        tarkista(t && jsoniksi(*t)==jsoniksi(*uusi_raja),"rajoitteiden kierros");
+    }
+    tarkista(!rajoitteet_jsonista(Json::parse(R"({"enintaan":-1})")) &&
+        !rajoitteet_jsonista(Json::parse(R"({"enintaan":1.5})")),"virheelliset tulosrajat");
     return virheita ? 1 : 0;
 }

@@ -167,6 +167,7 @@ J kasittele(std::string_view toiminto,const J& j) {
             case V::aikapeitto_ei_mahdu:return virhe("aikapeitto_ei_mahdu","Overlap cannot be represented.");
             case V::virheellinen_tyyli:return virhe("virheellinen_tyyli","Invalid style.");
             case V::savellaji_puuttuu:return virhe("savellaji_puuttuu","A key is required for this constraint.");
+            case V::virheelliset_rajoitteet:return virhe("virheelliset_rajoitteet","Invalid constraints.");
         }
     }
     if (toiminto=="intervalli") {
@@ -257,7 +258,8 @@ std::optional<Sointu> sointu_jsonista(const Json& j) {
 }
 std::optional<Tyyli> tyyli_jsonista(const Json& j) {
     if (!kentat(j,{"nimi","sallitut_mallit","sointusavel","enharmoninen_sointusavel",
-                   "mahdollinen_hajasavel","savellajin_ulkopuolinen"})) return std::nullopt;
+                   "mahdollinen_hajasavel","savellajin_ulkopuolinen","monimutkaisuus",
+                   "melodian_ulkopuolinen_sointusavel","mallipainot"})) return std::nullopt;
     Tyyli t;
     if (j.contains("nimi")) {
         const auto n=teksti(j["nimi"]);
@@ -271,17 +273,30 @@ std::optional<Tyyli> tyyli_jsonista(const Json& j) {
     }
     for (const auto& [k,p]:std::initializer_list<std::pair<const char*,double*>>{
         {"sointusavel",&t.sointusavel},{"enharmoninen_sointusavel",&t.enharmoninen_sointusavel},
-        {"mahdollinen_hajasavel",&t.mahdollinen_hajasavel},{"savellajin_ulkopuolinen",&t.savellajin_ulkopuolinen}}) {
+        {"mahdollinen_hajasavel",&t.mahdollinen_hajasavel},{"savellajin_ulkopuolinen",&t.savellajin_ulkopuolinen},
+        {"monimutkaisuus",&t.monimutkaisuus},{"melodian_ulkopuolinen_sointusavel",&t.melodian_ulkopuolinen_sointusavel}}) {
         if (!j.contains(k)) continue;
         if (!j[k].is_number()) return std::nullopt;
         const double a=j[k].get<double>();
         if (!std::isfinite(a) || std::abs(a)>1000.0) return std::nullopt;
         *p=a;
     }
+    if (j.contains("mallipainot")) {
+        const auto& painot=j["mallipainot"];
+        if (!painot.is_object() || painot.size()>30) return std::nullopt;
+        t.mallipainot.clear();
+        for (auto i=painot.begin();i!=painot.end();++i) {
+            const auto m=malli_jsonista(J(i.key()));
+            if (!m || !i.value().is_number()) return std::nullopt;
+            const double p=i.value().get<double>();
+            if (!std::isfinite(p) || std::abs(p)>1000.0) return std::nullopt;
+            t.mallipainot.emplace(*m,p);
+        }
+    }
     return t;
 }
 std::optional<Sointurajoitteet> rajoitteet_jsonista(const Json& j) {
-    if (!kentat(j,{"vain_diatoniset","perus"})) return std::nullopt;
+    if (!kentat(j,{"vain_diatoniset","perus","vaadi_sointusavel","vahimmaispisteet","enintaan"})) return std::nullopt;
     Sointurajoitteet t;
     if (j.contains("vain_diatoniset")) {
         if (!j["vain_diatoniset"].is_boolean()) return std::nullopt;
@@ -290,6 +305,21 @@ std::optional<Sointurajoitteet> rajoitteet_jsonista(const Json& j) {
     if (j.contains("perus") && !j["perus"].is_null()) {
         t.perus=savelluokka_jsonista(j["perus"]);
         if (!t.perus) return std::nullopt;
+    }
+    if (j.contains("vaadi_sointusavel")) {
+        if (!j["vaadi_sointusavel"].is_boolean()) return std::nullopt;
+        t.vaadi_sointusavel=j["vaadi_sointusavel"].get<bool>();
+    }
+    if (j.contains("vahimmaispisteet") && !j["vahimmaispisteet"].is_null()) {
+        if (!j["vahimmaispisteet"].is_number()) return std::nullopt;
+        const double p=j["vahimmaispisteet"].get<double>();
+        if (!std::isfinite(p)) return std::nullopt;
+        t.vahimmaispisteet=p;
+    }
+    if (j.contains("enintaan") && !j["enintaan"].is_null()) {
+        const auto n=kokonaisluku(j["enintaan"]);
+        if (!n || *n<0) return std::nullopt;
+        t.enintaan=static_cast<std::size_t>(*n);
     }
     return t;
 }
@@ -322,14 +352,28 @@ Json jsoniksi(const Tyyli& a) {
             m.push_back(mallinimi(*t));
         }
     }
-    for (double p:{a.sointusavel,a.enharmoninen_sointusavel,a.mahdollinen_hajasavel,a.savellajin_ulkopuolinen})
+    for (double p:{a.sointusavel,a.enharmoninen_sointusavel,a.mahdollinen_hajasavel,a.savellajin_ulkopuolinen,
+                   a.monimutkaisuus,a.melodian_ulkopuolinen_sointusavel})
         if (!std::isfinite(p) || std::abs(p)>1000.0) return nullptr;
+    J painot=J::object();
+    for (const auto& [id,p]:a.mallipainot) {
+        const auto* tiedot=sointumallin_tiedot(id);
+        if (!tiedot || !std::isfinite(p) || std::abs(p)>1000.0) return nullptr;
+        painot[std::string(mallinimi(*tiedot))]=p;
+    }
     return {{"nimi",a.nimi},{"sallitut_mallit",m},{"sointusavel",a.sointusavel},
         {"enharmoninen_sointusavel",a.enharmoninen_sointusavel},
-        {"mahdollinen_hajasavel",a.mahdollinen_hajasavel},{"savellajin_ulkopuolinen",a.savellajin_ulkopuolinen}};
+        {"mahdollinen_hajasavel",a.mahdollinen_hajasavel},{"savellajin_ulkopuolinen",a.savellajin_ulkopuolinen},
+        {"monimutkaisuus",a.monimutkaisuus},{"melodian_ulkopuolinen_sointusavel",a.melodian_ulkopuolinen_sointusavel},
+        {"mallipainot",painot}};
 }
 Json jsoniksi(const Sointurajoitteet& a) {
-    return {{"vain_diatoniset",a.vain_diatoniset},{"perus",valinnainen(a.perus)}};
+    if ((a.vahimmaispisteet && !std::isfinite(*a.vahimmaispisteet)) ||
+        (a.enintaan && *a.enintaan>static_cast<std::size_t>(std::numeric_limits<int>::max()))) return nullptr;
+    return {{"vain_diatoniset",a.vain_diatoniset},{"perus",valinnainen(a.perus)},
+        {"vaadi_sointusavel",a.vaadi_sointusavel},
+        {"vahimmaispisteet",a.vahimmaispisteet?J(*a.vahimmaispisteet):J(nullptr)},
+        {"enintaan",a.enintaan?J(*a.enintaan):J(nullptr)}};
 }
 Json jsoniksi(const Intervalli& a) {
     using L=Intervallilaatu;
