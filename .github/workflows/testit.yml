@@ -1,0 +1,21 @@
+# Ajaa testit jokaisella työnnöllä ja pull requestilla. Ikkunaa tai äänilaitetta ei tarvita:
+# pygame käyttää dummy-ajureita.
+name: Testit
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    env:
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pygame-ce mido lxml pytest
+      - run: python -m pytest -q tests

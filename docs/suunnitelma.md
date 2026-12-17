@@ -80,12 +80,18 @@ mielestäni liikaa heti ekassa versiossa").
 Logiikka erillään pygamesta, jotta sen voi testata ja myöhemmin siirtää C++:aan.
 
 - `pimputin/teoria.py`: sävelet, avaimet, intervallit, soinnut (MIDI-numeroina).
-- `pimputin/taito.py`: taitomalli ja painotettu arvonta.
-- `pimputin/generaattori.py`: harjoitusten generointi.
+- `pimputin/taito.py`: taitomalli, painotettu arvonta, unohtaminen ja vaikeuden säätö.
+- `pimputin/generaattori.py`: harjoitusten generointi (rytmilohkot, tahtilajit, kädet yhdessä).
+- `pimputin/kappaleet.py`: oikeat katkelmat (v0.3.0).
+- `pimputin/edistyminen.py`: päiväkirja, viikkotavoite ja kerran yhteenveto (v0.3.0).
 - `pimputin/arvio.py`: soiton vertaaminen harjoitukseen (sävel, ajoitus, soinnun aikaikkuna).
-- `pimputin/midi.py`, `pimputin/aani.py`: syöte ja ääni.
+- `pimputin/syote.py`, `pimputin/aani.py`: syöte ja ääni.
+- `pimputin/tallennus.py`: edistymisen tallennus ja tapahtumaloki.
 - `pimputin/nakyma/`: pygame-piirto (viivasto, nuotit, palaute).
 - `tests/`: logiikan testit (pytest).
+
+Versiosta 0.3.0 alkaen tilat, tasot ja säädöt on kuvattu tarkimmin [historia.md](historia.md):ssä;
+tämä dokumentti kuvaa alkuperäisen version 1.
 
 ## Myöhemmin
 

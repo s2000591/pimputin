@@ -41,3 +41,36 @@ def tallenna(polku: Path, data: dict):
     tmp = polku.with_suffix(polku.suffix + ".tmp")
     tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     tmp.replace(polku)
+
+
+def lisaa_lokiin(polku: Path, rivit: list):
+    """Lisää tapahtumat lokin loppuun, yksi JSON-rivi per yritys.
+
+    Loki on raaka historia: siihen vain lisätään, eikä sitä koskaan kirjoiteta uudestaan. Kun
+    taitomallin laskentaa muutetaan, koko historia voidaan laskea lokista uudestaan
+    (ks. lue_loki ja docs/motivaatio.md). Lokin puuttuminen tai kirjoitusvirhe ei estä harjoittelua.
+    """
+    if not rivit:
+        return
+    try:
+        polku.parent.mkdir(parents=True, exist_ok=True)
+        with open(polku, "a", encoding="utf-8") as f:
+            for r in rivit:
+                f.write(json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n")
+    except OSError:
+        pass
+
+
+def lue_loki(polku: Path) -> list:
+    """Lukee lokin. Rikkinäiset rivit (esim. kesken jäänyt kirjoitus) ohitetaan."""
+    tulos = []
+    try:
+        with open(polku, encoding="utf-8") as f:
+            for rivi in f:
+                try:
+                    tulos.append(json.loads(rivi))
+                except ValueError:
+                    continue
+    except OSError:
+        pass
+    return tulos

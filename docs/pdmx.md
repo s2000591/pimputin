@@ -128,17 +128,20 @@ viivastolla, 20 % yläpuolella (keski-C:n suunta) ja 15 % alapuolella. Helpoimma
 
 ## Oikeat katkelmat
 
-`pdmx_katkelmat.json`: **98 katkelmaa** kahdelta helpoimmalta tasolta, kukin kappaleen 8 (tai 4)
-ensimmäistä tahtia molemmilla käsillä. Tahtilajit 4/4 (57), 3/4 (30), 2/4 (8), 6/8 (3). Mukana mm.
-Beyerin alkeisharjoituksia, Czernyä, Duvernoy'ta, Bachin ja Hookin menuetteja, Beethovenin
-sonatiineja ja Mozartin K. 331:n teema. Jokaisessa on nimi, säveltäjä, MuseScore-lähde,
-tahtilaji, etumerkintä ja tapahtumat muodossa `[alku neljäsosina, kesto, [sävelet]]`.
+`pdmx_katkelmat.json`: **97 katkelmaa** kolmelta helpoimmalta tasolta, kukin kappaleen 8 (tai 4)
+ensimmäistä tahtia molemmilla käsillä. Mukana mm. Beyerin alkeisharjoituksia, Czernyä, Duvernoy'ta,
+Bachin ja Hookin menuetteja, Beethovenin sonatiineja, Satieta ja Mozartin K. 331:n teema.
+Jokaisessa on nimi, säveltäjä, MuseScore-lähde, tahtilaji, etumerkintä ja tapahtumat muodossa
+`[alku neljäsosina, kesto, [sävelet]]`. Käytössä v0.3.0:n Pieces-tilassa.
 
-Rajaukset: yksi tahtilaji ja sävellaji, ei kohotahtia, ei trioleja, enintään kolme ääntä kädessä,
-säveltäjä varmasti vapaa. Sovitusten laatua ei ole tarkistettu käsin, ja osa on nykyisten
-harrastajien yksinkertaistuksia vapaista teoksista: käy läpi ennen kuin ohjelmaa jaetaan muille.
+Rajaukset: yksi tahtilaji ja sävellaji, enintään neljä etumerkkiä, ei kohotahtia, ei trioleja,
+enintään kolme ääntä kädessä, ei kahta itsenäistä ääntä samalla viivastolla, ei tahtiviivan yli
+sidottuja nuotteja, säveltäjä varmasti vapaa, ja sama kappale vain kerran (sävelkulun perusteella,
+jotta eri sävellajiin siirretyt sovitukset tunnistetaan). Sovitusten laatua ei ole tarkistettu
+käsin, ja osa on nykyisten harrastajien yksinkertaistuksia vapaista teoksista: käy läpi ennen kuin
+ohjelmaa jaetaan muille.
 
-## Mitä tästä seuraa Pimputtimelle (ehdotuksia, ks. tiekartan muutosjono)
+## Mitä tästä seurasi Pimputtimelle (toteutettu v0.3.0:ssa)
 
 1. **Rytmitasot oikeassa järjestyksessä:** neljäsosat ja pitkät, sitten 8-osaparit, sitten tauot ja
    `1/2`-solu (isku alkaa hiljaisuudella), vasta sitten 16-osat ja pisteellinen 8-osa. Viidellä
@@ -148,5 +151,5 @@ harrastajien yksinkertaistuksia vapaista teoksista: käy läpi ennen kuin ohjelm
    8-osat neljäsosaa vasten. Käsien eri rytmit ovat vaikeuden selvin mittari.
 4. **Siirtymätaulut PDMX:stä** GiantMIDIn rinnalle tai tilalle: askelliike vastaa paremmin sitä,
    mitä nuottipaperilla oikeasti lukee.
-5. **Oikeat katkelmat** palkintoina ja harjoituksina (98 valmiina).
+5. **Oikeat katkelmat** palkintoina ja harjoituksina (97 valmiina).
 6. Vasemman käden oktaaviote ja basson yläapuviivat aikaisin.

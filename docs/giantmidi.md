@@ -65,7 +65,7 @@ viivastojen välissä (A#3–D#4)**, eli keski-C:n ympäristön apuviivat ovat t
 ## Mitä tästä seuraa Pimputtimelle (ehdotuksia, ks. tiekartan muutosjono)
 
 1. Generaattori oppimaan: Markov-taulut tasoittain, erikseen melodialle ja bassolle
-   (`giantmidi.json`, kokeilu: `tests/giant_demo.py`, kuva `docs/kuvat/giant-demo.png`).
+   (`giantmidi.json`, kuva `docs/kuvat/giant-demo.png`; vertailuskripti poistettiin v0.3.0:ssa).
 2. Bassoavaimelle oma liike (kvartit, kvintit, oktaavit), ei sama kuin diskantille.
 3. Kuviokirjasto: yleisimmät 4 nuotin kuviot omina "asioinaan" taitomallissa.
 4. Kahden äänen otteet (terssit, sekstit, oktaavit) ennen kolmisointuja; käännökset mukaan heti.

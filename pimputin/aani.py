@@ -11,6 +11,28 @@ import pygame
 
 NAYTETAAJUUS = 44100
 
+# Pimputusäänen sointivärit: nimi -> (harmonisten voimakkuudet, hiipumisnopeus, avautuu kun
+# harjoituksia on tehty näin monta). Uudet äänet ovat pieniä palkintoja matkan varrella.
+LAJIT = {
+    "Soft": ((1.0, 0.35, 0.12), 4.0, 0),
+    "Bell": ((1.0, 0.0, 0.45, 0.0, 0.2, 0.0, 0.1), 5.5, 60),
+    "Organ": ((1.0, 0.7, 0.45, 0.3, 0.15), 1.6, 150),
+    "Chip": ((1.0, 0.0, 1 / 3, 0.0, 1 / 5, 0.0, 1 / 7), 3.0, 300),      # kanttiaaltomainen
+    "Glass": ((1.0, 0.08, 0.04, 0.3, 0.0, 0.12), 7.0, 500),
+}
+
+
+def avoimet_lajit(harjoituksia: int) -> list:
+    return [nimi for nimi, (_, _, raja) in LAJIT.items() if harjoituksia >= raja]
+
+
+def seuraava_laji(harjoituksia: int):
+    """Seuraavaksi avautuva sointiväri: (nimi, raja) tai None."""
+    for nimi, (_, _, raja) in LAJIT.items():
+        if harjoituksia < raja:
+            return nimi, raja
+    return None
+
 
 def taajuus(midi: int) -> float:
     return 440.0 * 2 ** ((midi - 69) / 12)
@@ -20,8 +42,10 @@ class Aani:
     def __init__(self):
         self.kaytossa = True
         self.toimii = False
+        self.laji = "Soft"
         self._savelet: dict = {}
         self._naksut: dict = {}
+        self._merkit: dict = {}
         try:
             if not pygame.mixer.get_init():
                 pygame.mixer.init(NAYTETAAJUUS, -16, 1, 256)   # pieni puskuri = pieni viive
@@ -34,15 +58,63 @@ class Aani:
             threading.Thread(target=self._esilaske, daemon=True).start()
 
     def _esilaske(self):
+        import os
+        if os.environ.get("SDL_AUDIODRIVER") == "dummy":
+            return                          # testeissä ja kuvakaappauksissa ei ole äänilaitetta
+        laji = self.laji
+        try:
+            self._esilaske_savelet(laji)
+        except pygame.error:
+            pass                            # ohjelma suljettiin kesken laskennan
+
+    def _esilaske_savelet(self, laji):
         for p in (True, False):
             self._naksu(p)
-        for midi in range(36, 97):
+        # Keskeltä ulospäin: tavallisimmat sävelet ovat valmiina ensin.
+        for midi in sorted(range(36, 97), key=lambda n: abs(n - 62)):
+            if self.laji != laji:
+                return                      # sointiväri vaihtui kesken: uusi säie hoitaa loput
             self._savel(midi)
 
+    def vaihda_laji(self, nimi: str):
+        """Vaihtaa pimputusäänen sointivärin. Sävelet lasketaan uudestaan taustalla."""
+        if nimi not in LAJIT or nimi == self.laji:
+            return
+        self.laji = nimi
+        self._savelet = {}
+        if self.toimii:
+            threading.Thread(target=self._esilaske, daemon=True).start()
+
     def _savel(self, midi):
-        if midi not in self._savelet:
-            self._savelet[midi] = self._syntetisoi(taajuus(midi), 1.2, 0.35)
-        return self._savelet[midi]
+        savelet, laji = self._savelet, self.laji
+        if midi not in savelet:
+            harmoniset, hiipuminen, _ = LAJIT[laji]
+            savelet[midi] = self._syntetisoi(taajuus(midi), 1.2, 0.35, harmoniset, hiipuminen)
+        return savelet[midi]
+
+    def pling(self, porras: int):
+        """Pieni kirkas merkkiääni onnistumisputkesta. Sävel nousee portaittain (pentatoninen)."""
+        if not (self.kaytossa and self.toimii):
+            return
+        porras = min(porras, 7)
+        if porras not in self._merkit:
+            midi = 84 + [0, 2, 4, 7, 9, 12, 14, 16][porras]
+            self._merkit[porras] = self._syntetisoi(taajuus(midi), 0.3, 0.16, (1.0, 0.25), hiipuminen=13.0)
+        self._merkit[porras].play()
+
+    def fanfaari(self):
+        """Kolmen sävelen nousu, kun jotain uutta avautuu."""
+        if not (self.kaytossa and self.toimii):
+            return
+        if "fanfaari" not in self._merkit:
+            data = array.array("h")
+            for i, midi in enumerate((84, 88, 91)):
+                osa = array.array("h")
+                osa.frombytes(self._syntetisoi(taajuus(midi), 0.45 if i == 2 else 0.11, 0.2, (1.0, 0.3),
+                                               hiipuminen=7.0).get_raw())
+                data.extend(osa)
+            self._merkit["fanfaari"] = pygame.mixer.Sound(buffer=data.tobytes())
+        self._merkit["fanfaari"].play()
 
     def _naksu(self, painollinen):
         if painollinen not in self._naksut:

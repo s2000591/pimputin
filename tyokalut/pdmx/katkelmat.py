@@ -3,7 +3,8 @@
 Käyttö:
     python katkelmat.py tasot.jsonl PURETTU_KANSIO ../../pimputin/data/pdmx_katkelmat.json
 
-Katkelma on kappaleen alku: 4 tai 8 täyttä tahtia molemmilla käsillä. Mukaan otetaan vain selkeät
+Katkelma on kappaleen alku: 4 tai 8 täyttä tahtia molemmilla käsillä (kolmelta helpoimmalta
+tasolta). Mukaan otetaan vain selkeät
 tapaukset: yksi tahtilaji ja sävellaji, ei kohotahtia, ei trioleja, enintään kahdeksasosia tai
 kuudestoistaosia, enintään kolme ääntä kädessä. Sidotut nuotit yhdistetään yhdeksi pitkäksi.
 
@@ -23,6 +24,7 @@ ASKELNIMET = "CDEFGAB"
 LUONNOLLINEN = [0, 2, 4, 5, 7, 9, 11]
 TAHTILAJIT = {"4/4", "3/4", "2/4", "6/8"}
 ENINTAAN = 400
+KESTOT = {Fraction(x) for x in ("1/4", "1/2", "3/4", "1", "3/2", "2", "3", "4")}
 # Säveltäjät, joiden teokset ovat varmasti vapaita (kuollut ennen vuotta 1950). Haetaan sukunimellä.
 VAPAAT = ["bach", "mozart", "beethoven", "haydn", "handel", "händel", "haendel", "czerny", "clementi",
           "schumann", "schubert", "chopin", "burgmüller", "burgmuller", "tchaikovsky", "tschaikowsky",
@@ -33,12 +35,23 @@ VAPAAT = ["bach", "mozart", "beethoven", "haydn", "handel", "händel", "haendel"
           "attwood", "dandrieu", "hässler", "weber", "offenbach", "strauss", "verdi", "bizet", "dvořák",
           "dvorak", "mussorgsky", "joplin", "foster", "sor", "carulli", "giuliani", "byrd", "praetorius"]
 
+NIMET = {"dvorak": "Dvořák", "dvořák": "Dvořák", "burgmuller": "Burgmüller", "burgmüller": "Burgmüller",
+         "handel": "Händel", "händel": "Händel", "haendel": "Händel", "kohler": "Köhler", "köhler": "Köhler",
+         "turk": "Türk", "türk": "Türk", "hässler": "Hässler", "tschaikowsky": "Tchaikovsky"}
+
 
 def nimi(n) -> str:
     """Nuotin nimi etumerkkeineen, esim. F#4 tai Bb3 (kirjoitusasu säilyy, toisin kuin MIDI-numerossa)."""
     askel, oktaavi = n.paikka % 7, n.paikka // 7
     muunnos = n.midi - ((oktaavi + 1) * 12 + LUONNOLLINEN[askel])
     return ASKELNIMET[askel] + {0: "", 1: "#", -1: "b", 2: "##", -2: "bb"}.get(muunnos, "?") + str(oktaavi)
+
+
+def midi(nuotin_nimi: str) -> int:
+    """'F#4' -> 66"""
+    askel = ASKELNIMET.index(nuotin_nimi[0])
+    muunnos = nuotin_nimi.count("#") - nuotin_nimi[1:].count("b")
+    return (int(nuotin_nimi.lstrip("ABCDEFG#b")) + 1) * 12 + LUONNOLLINEN[askel] + muunnos
 
 
 def katkelma(polku: Path, tahteja: int) -> dict | None:
@@ -81,6 +94,17 @@ def katkelma(polku: Path, tahteja: int) -> dict | None:
         return None
     if len(kadet[1]) < tahteja or len(kadet[2]) < tahteja // 2:
         return None   # liian tyhjä ollakseen kiinnostava
+    # Pimputtimen nuotinnus piirtää yhden äänen (tai soinnun) kerrallaan viivastoa kohti: ei
+    # päällekkäisiä ääniä samassa kädessä, ei tahtiviivan yli sidottuja, vain tavalliset kestot.
+    tahti = Fraction(tahtilaji[0] * 4, tahtilaji[1])
+    for v in (1, 2):
+        loppu = Fraction(0)
+        for a, k, _ in kadet[v]:
+            if a < loppu or k not in KESTOT or a % tahti + k > tahti:
+                return None
+            loppu = a + k
+    if abs(kvintit) > 4:
+        return None
     return {
         "lahde": juuri.findtext("identification/source") or "",
         "tahtilaji": f"{tahtilaji[0]}/{tahtilaji[1]}",
@@ -100,9 +124,10 @@ def main():
         # Säveltäjän nimi on usein vain otsikossa ("Czerny - Op. 599 No. 1"), joten katsotaan molemmat.
         saveltaja = (r["csv"]["composer_name"] + " " + otsikko).lower()
         saveltaja = "".join(c if c.isalpha() else " " for c in saveltaja).split()
-        if not any(v in saveltaja for v in VAPAAT):
+        loydetty = next((v for v in VAPAAT if v in saveltaja), None)
+        if not loydetty:
             continue
-        if r["taso"] > 1 or r["tahtilaji"] not in TAHTILAJIT or otsikko in nahdyt:
+        if r["taso"] > 2 or r["tahtilaji"] not in TAHTILAJIT or otsikko in nahdyt:
             continue
         for tahteja in (8, 4):
             try:
@@ -113,8 +138,17 @@ def main():
                 break
         if not k:
             continue
-        nahdyt.add(otsikko)
-        k.update(nimi=r["csv"]["title"], saveltaja=r["csv"]["composer_name"], lisenssi=r["csv"]["license"],
+        # Sama kappale on aineistossa monena sovituksena: yksi riittää (tunniste = säveltäjä ja
+        # oikean käden alun sävelkulku).
+        # Sävelkulku väleinä, jotta eri sävellajiin siirretty sovitus tunnistetaan samaksi.
+        ylin = [midi(t[2][-1]) for t in k["oikea"][:10]]
+        sormenjalki = (NIMET.get(loydetty, loydetty), tuple(b - a for a, b in zip(ylin, ylin[1:])))
+        if sormenjalki in nahdyt:
+            continue
+        nahdyt.update((otsikko, sormenjalki))
+        # Säveltäjän nimi siistinä sukunimenä: aineiston nimikentissä on arr.-merkintöjä ja
+        # rikkinäisiä merkkejä.
+        k.update(nimi=r["csv"]["title"].strip(), saveltaja=NIMET.get(loydetty, loydetty.capitalize()), lisenssi=r["csv"]["license"],
                  taso=r["taso"], pisteet=r["pisteet"])
         tulos.append(k)
         if len(tulos) >= ENINTAAN:

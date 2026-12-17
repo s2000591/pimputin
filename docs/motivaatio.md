@@ -3,9 +3,10 @@
 Kehittäjän kysymys 17.12.2026: miten edistyminen pitäisi tallentaa ja vaikeustaso säätää, jotta
 harjoittelu on aina sopivan haastavaa mutta ei turhauttavaa, ja miten aivot saavat kaipaamansa
 dopamiinin, jotta mielenkiinto pysyy yllä? Alla Clauden ehdotukset nykyistä `taito.py`:tä vasten.
-Mitään tästä ei ole toteutettu; ideat ovat tiekartan muutosjonossa.
+**Suurin osa toteutettiin v0.3.0:ssa** (ks. [historia.md](historia.md)); toteuttamatta jääneet
+kohdat on merkitty alla.
 
-## Nykytila
+## Lähtötilanne (v0.2.0)
 
 - Jokaiselle asialle liukuva tarkkuus ja reaktioaika (`Asia`), tasot alueille, sävellajeille ja rytmeille.
 - 30 viimeisen tehtävän onnistumisprosentti säätää uusien asioiden painoa kohti 80 %:a.
@@ -15,7 +16,8 @@ Mitään tästä ei ole toteutettu; ideat ovat tiekartan muutosjonossa.
 
 1. **Raaka tapahtumaloki.** Jokainen yritys omalle rivilleen (aika, asia, oikein/väärin,
    reaktioaika, tila) tiedostoon, johon vain lisätään. Taitomalli lasketaan lokista. Kun algoritmi
-   muuttuu, koko historia voidaan laskea uudestaan eikä mitään menetetä.
+   muuttuu, koko historia voidaan laskea uudestaan eikä mitään menetetä. *(v0.3.0: loki
+   kirjoitetaan; uudelleenlaskenta lokista on vielä tekemättä.)*
 2. **Kalenteriaika ja kestävyys.** Asialle aikaleima ja arvio siitä, kuinka monta päivää se pysyy
    mielessä. Onnistuminen pitkän tauon jälkeen kasvattaa kestävyyttä paljon, heti perään toistettu
    vähän (Ankin idea). Nyt ohjelma ei erota minuutin ja kahden viikon taukoa.
@@ -34,6 +36,7 @@ Tavoite noin 80–85 % onnistumista on oikea: oppimistutkimuksessa tehokkain alu
   nuoteilla. Nyt `musiikkitaso` nostaa kaikkea yhtä aikaa.
 - **Helpotus tehdään hiljaa.** Tasoja ei pudoteta näkyvästi.
 - **Session muoto.** Lämmittely hallitulla, keskelle vaikein, loppuun onnistuminen.
+  *(v0.3.0: lämmittely ja viiden minuutin yhteenveto; loppua ohjelma ei vielä osaa ennakoida.)*
 
 ## Palkitsevuus
 

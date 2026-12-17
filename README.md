@@ -3,7 +3,7 @@
 Adaptiivinen nuotinlukuharjoitusohjelma pianolle: nuotit ruudulle, vastaus MIDI-koskettimilla, ja
 ohjelma oppii, missä erehdyt, ja painottaa harjoituksia niihin.
 
-Python + pygame, proof of concept. Suunnitelma: [docs/suunnitelma.md](docs/suunnitelma.md),
+Python + pygame, proof of concept. Versio 0.3.0: [docs/historia.md](docs/historia.md). Suunnitelma: [docs/suunnitelma.md](docs/suunnitelma.md),
 näppäimet: [docs/pikanappaimet.md](docs/pikanappaimet.md).
 
 ## Käynnistys (Windows)

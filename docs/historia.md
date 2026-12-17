@@ -1,5 +1,71 @@
 # Versiohistoria
 
+## v0.3.0 (17.12.2026): oikeaa musiikkia, kädet yhdessä ja syy palata huomenna
+
+Kehittäjän lupa 17.12.2026 ("toteuta vaan kaikki mitä tulee mieleen"). Taustat:
+[pdmx.md](pdmx.md) ja [motivaatio.md](motivaatio.md).
+
+**Rytmi ja tahtilajit (PDMX-aineiston mukaan)**
+- **Rytmi kootaan lohkoista**, joiden järjestys ja yleisyys tulevat 12 813 nuotinnetusta
+  pianokappaleesta. Kahdeksan tasoa: kokonuotit ja puolinuotit, neljäsosat, kahdeksasosat,
+  **tauot**, **iskun jälkeen alkava kahdeksasosa**, pisteellinen neljäsosa, kuudestoistaosat,
+  pisteellinen kahdeksasosa ja sekakuviot. Jokainen lohko on oma asiansa taitomallissa, joten
+  heikot rytmit tulevat useammin.
+- **Tahtilajit 3/4, 2/4 ja 6/8** (Tab: auto / 4/4 / 3/4 / 6/8 / 2/4). 3/4 ja 2/4 avautuvat
+  neljäsosien, 6/8 kahdeksasosien myötä. Metronomi ja laskutahti tahtilajin mukaan.
+- Nuotinnus piirtää tahtilajin, tauot, kuudestoistaosat (kaksoispalkit ja tyngät), pisteelliset
+  kahdeksasosat ja 6/8:n kolmen ryhmät.
+- Siirtymätaulut nyt PDMX:stä (GiantMIDI varalla): enemmän askelliikettä, kuten nuottipaperilla.
+
+**Kädet yhdessä (Hands, F12)**
+- Oikea käsi diskantti- ja vasen bassoviivastolla, neljä vaihetta: sama rytmi, vasen pitää,
+  kaksi yhtä vastaan, itsenäiset kädet. Vaihe avautuu, kun edellinen sujuu.
+- Samaan aikaan alkavat nuotit soitetaan yhdessä (sama aikaikkuna kuin soinnuilla); vasen käsi
+  arvotaan niin, että se soi enimmäkseen hyvin oikean kanssa.
+- Toimii myös Rhythm-tilassa: kohta on oikein vasta, kun molemmat kädet osuivat.
+
+**Oikeat katkelmat (Pieces, F11)**
+- 97 vapaan pianokappaleen alkua (Beyer, Czerny, Duvernoy, Bach, Mozart, Beethoven, Satie ...),
+  kukin 8 tai 4 tahtia, ruutu kerrallaan. Soitetaan ne kädet, joiden nuottiavain on päällä.
+- **Katkelmat avautuvat taitojen mukaan** (sävellaji ja nopeimmat nuottiarvot) ja ilmoitetaan
+  avautuessaan. Enter: sama uudestaan, välilyönti: seuraava. 90 % oikein ensimmäisellä = opittu.
+- **Yllätys:** hyvän putken aikana seuraava tehtävä voi olla oikea katkelma kesken harjoittelun.
+
+**Sävellajin värit (Colours, Backspace)** (kehittäjän idea 17.12.2026)
+- Nuotit, joita etumerkintä ylentää tai alentaa, omalla värillään (ylennetyt ja alennetut eri
+  värein), samoin etumerkinnän merkit. Off / on / learn; learn näyttää värit vain sävellajeissa,
+  jotka eivät vielä suju, ja ne häipyvät itsestään.
+
+**Vaikeuden säätö**
+- **Kaksi ikkunaa:** pitkä (30) ohjaa uuden määrää, lyhyt reagoi heti. Kolmen virheen jälkeen
+  tulee varmasti onnistuvaa, kahdeksan onnistumisen jälkeen uutta. Helpotus on hiljainen.
+- **Unohtaminen:** jokaisella asialla on kestävyys päivinä. Tauon yli muistunut asia pysyy
+  jatkossa pidempään, heti perään toistettu kasvattaa vain vähän, virhe puolittaa.
+- **Yksi uusi asia kerrallaan:** vasta avatussa sävellajissa rytmi on kaksi tasoa helpompi.
+- Fraasin pituus (2 tai 4 tahtia) ja Rhythm-tilan tempo (auto, Home) säätyvät onnistumisen mukaan.
+- **Lämmittely:** kerran alussa neljä tehtävää jo hallitusta aineistosta.
+- Bassoavaimen alue ulottuu alusta asti D4:ään, ja vasemman käden oktaaviote tulee useammin.
+
+**Edistyminen ja palkitsevuus**
+- **Onnistumisputki** (Streak) ja pieni nouseva merkkiääni joka viidennellä. Virhe nollaa hiljaa.
+- **Omat ennätykset:** ilmoitus, kun nuotti löytyy selvästi nopeammin kuin koskaan.
+- **Viikkotavoite:** neljä harjoituspäivää viikossa, pisteet yläpalkissa.
+- **Kerran yhteenveto** viiden minuutin kohdalla (End milloin vain): kesto, tarkkuus, selvin
+  parannus, avautuneet asiat.
+- **Uudet pimputusäänet** avautuvat matkan varrella: Bell (60 harjoitusta), Organ (150),
+  Chip (300), Glass (500). Shift+F8 vaihtaa.
+- **Stats-sivu 2 (Journey, F4 uudestaan):** harjoitukset päivittäin, katkelmat, nopeimmat nuotit
+  ja unohtumassa olevat asiat.
+- **Tapahtumaloki** (`pimputin-loki.jsonl` tallennuksen vieressä): jokainen yritys omalla
+  rivillään, jotta taitomalli voidaan myöhemmin laskea uudestaan.
+
+**Muuta**
+- Ikkuna 1280 x 800, yläpalkissa kaksi nappiriviä. Ilmoitukset näytetään jonossa.
+- Vanha tallennus (v0.2.0) muunnetaan: rytmitaso "pisteelliset" on nyt taso 5, ja vanhat
+  tahtikohtaiset rytmitilastot nollautuvat (uudet ovat lohkokohtaisia). Muu säilyy.
+- `tests/giant_demo.py` poistettu (vertasi vanhaa sääntögeneraattoria, jota ei enää ole).
+- 51 testiä.
+
 ## v0.2.0 (17.12.2026): opittu generaattori ja soiton analyysi
 
 Kehittäjän lupa 17.12.2026 ("voidaan alkaa heti tekemään", rohkealla kädellä). Tausta:

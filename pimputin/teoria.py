@@ -253,3 +253,53 @@ def kuvio(askeleet: tuple) -> str:
     if all(abs(x) <= 1 for x in (a, b, c)):
         return "turn"                 # askelia, suunta vaihtuu
     return "mixed"
+
+
+# --- tahtilajit -----------------------------------------------------------------------------------
+
+def tahdin_pituus(tahtilaji: tuple) -> float:
+    """Tahdin pituus neljäsosina: 4/4 -> 4, 3/4 -> 3, 6/8 -> 3."""
+    return tahtilaji[0] * 4 / tahtilaji[1]
+
+
+def iskun_pituus(tahtilaji: tuple) -> float:
+    """Iskun pituus neljäsosina. Kolmijakoisissa (6/8, 9/8, 12/8) isku on pisteellinen neljäsosa."""
+    n, d = tahtilaji
+    if d == 8 and n in (6, 9, 12):
+        return 1.5
+    return 4 / d
+
+
+def tahtilaji_tekstista(teksti: str) -> tuple:
+    """'3/4' -> (3, 4)"""
+    n, d = teksti.split("/")
+    return int(n), int(d)
+
+
+# --- valmiiksi kirjoitetut nuotit (oikeat katkelmat) ---------------------------------------------
+
+# Etumerkintä (kvinttien määrä) -> duurisävellajin nimi. Katkelmista tiedetään vain etumerkintä.
+KVINTIT_DUURI = {n: k for k, n in SAVELLAJIT.items() if not on_molli(k)}
+
+
+def nimesta(nimi_: str, savellaji: str):
+    """Jäsentää kirjoitetun nuotin, esim. 'F#4' tai 'Bb3'. Palauttaa (MIDI-numero, Paikka).
+
+    Toisin kuin paikka(), tämä säilyttää alkuperäisen kirjoitusasun (Bb ei muutu A#:ksi).
+    Kaksoisylennyksiä ja -alennuksia ei tueta: palauttaa None.
+    """
+    kirjain, loppu = nimi_[0], nimi_[1:]
+    muutos = 0
+    while loppu and loppu[0] in "#b":
+        muutos += 1 if loppu[0] == "#" else -1
+        loppu = loppu[1:]
+    if abs(muutos) > 1 or kirjain not in KIRJAIMET:
+        return None
+    oktaavi = int(loppu)
+    i = KIRJAIMET.index(kirjain)
+    midi = (oktaavi + 1) * 12 + KIRJAIMEN_PC[i] + muutos
+    if muutos == etumerkit(savellaji)[kirjain]:
+        merkki = None                       # sävellajin oma etumerkki: ei näkyvää merkkiä
+    else:
+        merkki = {0: "n", 1: "#", -1: "b"}[muutos]
+    return midi, Paikka(oktaavi * 7 + i, merkki)

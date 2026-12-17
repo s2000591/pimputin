@@ -80,11 +80,15 @@ LIKI_MS = 220
 
 
 class RytmiArvio:
-    """Rhythm-tila: jokaisella kohdalla on odotettu soittohetki metronomin mukaan."""
+    """Rhythm-tila: jokaisella kohdalla on odotettu soittohetki metronomin mukaan.
+
+    Kohdassa voi olla useita säveliä (sointu tai kaksi kättä). Ajoitus mitataan ensimmäisestä
+    osuneesta sävelestä, ja kohta on oikein vasta, kun kaikki sen sävelet on soitettu.
+    """
 
     def __init__(self, tehtava, tempo: int, alku_ms: float):
         self.tehtava = tehtava
-        self.isku_ms = 60000.0 / tempo
+        self.isku_ms = 60000.0 / tempo   # neljäsosan pituus
         self.alku_ms = alku_ms           # ensimmäisen nuotin hetki (laskutahdin jälkeen)
         self.tulokset: dict = {}         # indeksi -> Tulos
         self.ylimaaraiset: list = []
@@ -96,9 +100,17 @@ class RytmiArvio:
         return self.alku_ms + self.tehtava.iskuja * self.isku_ms
 
     def nuotti_alas(self, savel: int, aika_ms: float) -> Tulos | None:
+        tap = self.tehtava.tapahtumat
+        # Kesken oleva monen sävelen kohta: täydennetään sitä, jos sävel kuuluu siihen.
+        for i, t in self.tulokset.items():
+            if (len(tap[i].savelet) > 1 and savel in tap[i].savelet and savel not in t.soitetut
+                    and abs(aika_ms - self.odotettu(i)) <= LIKI_MS * 1.5):
+                t.soitetut += (savel,)
+                t.oikein = set(tap[i].savelet) <= set(t.soitetut) and t.ajoitus != "miss"
+                return t
         # Lähin vielä arvioimaton kohta, jonka ikkunaan painallus osuu.
         paras, ero = None, None
-        for i in range(len(self.tehtava.tapahtumat)):
+        for i in range(len(tap)):
             if i in self.tulokset:
                 continue
             e = aika_ms - self.odotettu(i)
@@ -107,14 +119,14 @@ class RytmiArvio:
         if paras is None:
             self.ylimaaraiset.append((savel, aika_ms))
             return None
-        oikea_savel = savel in self.tehtava.tapahtumat[paras].savelet
         if abs(ero) <= OK_MS:
             ajoitus = "ok"
         elif abs(ero) <= LIKI_MS:
             ajoitus = "early" if ero < 0 else "late"
         else:
             ajoitus = "miss"
-        t = Tulos(paras, oikea_savel and ajoitus != "miss", (savel,), ero, ajoitus)
+        kaikki = set(tap[paras].savelet) <= {savel}
+        t = Tulos(paras, kaikki and ajoitus != "miss", (savel,), ero, ajoitus)
         self.tulokset[paras] = t
         return t
 
