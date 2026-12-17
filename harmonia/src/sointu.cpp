@@ -48,8 +48,8 @@ constexpr std::array<SointumallinTiedot,30> sanasto{{
     tee(M::m9, "m9", L::molli, {"7", "9"}, {{1,0,false}, {3,3,false}, {5,7,true}, {7,10,false}, {9,14,false}}),
     tee(M::dom7b9, "7b9", L::duuri, {"7", "b9"}, {{1,0,false}, {3,4,false}, {5,7,true}, {7,10,false}, {9,13,false}}),
     tee(M::dom7sharp9, "7#9", L::duuri, {"7", "#9"}, {{1,0,false}, {3,4,false}, {5,7,true}, {7,10,false}, {9,15,false}}),
-    tee(M::dom11, "11", L::duuri, {"7", "9", "11"}, {{1,0,false}, {3,4,false}, {5,7,true}, {7,10,false}, {9,14,false}, {11,17,false}}),
-    tee(M::dom13, "13", L::duuri, {"7", "9", "11", "13"}, {{1,0,false}, {3,4,false}, {5,7,true}, {7,10,false}, {9,14,false}, {11,17,false}, {13,21,false}}),
+    tee(M::dom11, "11", L::duuri, {"7", "9", "11"}, {{1,0,false}, {3,4,false}, {5,7,true}, {7,10,false}, {9,14,true}, {11,17,false}}),
+    tee(M::dom13, "13", L::duuri, {"7", "9", "11", "13"}, {{1,0,false}, {3,4,false}, {5,7,true}, {7,10,false}, {9,14,true}, {11,17,true}, {13,21,false}}),
     tee(M::maj7sharp11, "maj7#11", L::duuri, {"maj7", "#11"}, {{1,0,false}, {3,4,false}, {5,7,true}, {7,11,false}, {11,18,false}}),
     tee(M::m11, "m11", L::molli, {"7", "9", "11"}, {{1,0,false}, {3,3,false}, {5,7,true}, {7,10,false}, {9,14,false}, {11,17,false}}),
 }};

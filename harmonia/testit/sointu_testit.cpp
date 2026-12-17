@@ -117,7 +117,11 @@ int main() {
                     odotetut.push_back(*n);
                     tarkista(soivat.insert(n->numero()).second,"uniikki soiva sävelluokka");
                     if (vali.poisjatettavissa)
-                        tarkista(vali.aste==5 && vali.puolisavelet==7,"vain puhdas kvintti varattu");
+                        tarkista((vali.aste==5 && vali.puolisavelet==7) ||
+                            (vali.aste==9 && vali.puolisavelet==14 &&
+                             (tiedot.malli==M::dom11 || tiedot.malli==M::dom13)) ||
+                            (vali.aste==11 && vali.puolisavelet==17 && tiedot.malli==M::dom13),
+                            "vain erikseen hyväksytyt poisjätettävät sävelet");
                 }
                 const auto s=Sointu::luo(pohja,tiedot.malli);
                 tarkista(s.has_value()==kelpaa,"kirjoitusasun rajat");

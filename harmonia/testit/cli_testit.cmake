@@ -1,0 +1,32 @@
+# Testataan oikeaa prosessia: stdin, stdout, stderr ja paluukoodi.
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/cli_ok.json" [=[{"schema":1,"savelet":["C4","E4","G4"]}]=])
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/cli_virhe.json" [=[{"schema":1,"savelet":[60]}]=])
+execute_process(COMMAND "${CLI}" tunnista_sointu
+    INPUT_FILE "${CMAKE_CURRENT_BINARY_DIR}/cli_ok.json"
+    OUTPUT_VARIABLE ulos ERROR_VARIABLE virhe RESULT_VARIABLE koodi)
+if(NOT koodi STREQUAL "0" OR NOT virhe STREQUAL "")
+    message(FATAL_ERROR "CLI onnistunut kutsu epäonnistui: ${koodi} ${virhe}")
+endif()
+string(JSON ok GET "${ulos}" ok)
+string(JSON merkki GET "${ulos}" tulos 0 sointu merkki)
+if(NOT ok OR NOT merkki STREQUAL "C")
+    message(FATAL_ERROR "Väärä onnistunut vastaus")
+endif()
+execute_process(COMMAND "${CLI}" tunnista_sointu
+    INPUT_FILE "${CMAKE_CURRENT_BINARY_DIR}/cli_virhe.json"
+    OUTPUT_VARIABLE ulos ERROR_VARIABLE virhe RESULT_VARIABLE koodi)
+if(NOT koodi STREQUAL "1" OR NOT virhe STREQUAL "")
+    message(FATAL_ERROR "CLI virheen paluukoodi: ${koodi} ${virhe}")
+endif()
+string(JSON ok GET "${ulos}" ok)
+if(ok)
+    message(FATAL_ERROR "Virhe hyväksyttiin")
+endif()
+execute_process(COMMAND "${CLI}" OUTPUT_VARIABLE ulos RESULT_VARIABLE koodi)
+if(NOT koodi STREQUAL "2")
+    message(FATAL_ERROR "Puuttuvan komennon paluukoodi")
+endif()
+string(JSON ok GET "${ulos}" ok)
+if(ok)
+    message(FATAL_ERROR "Puuttuva komento hyväksyttiin")
+endif()

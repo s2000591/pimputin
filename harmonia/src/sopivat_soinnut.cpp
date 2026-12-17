@@ -11,16 +11,44 @@ constexpr std::string_view kirjaimet = "CDEFGAB";
 bool kelvollinen(const Tyyli& tyyli) {
     // Rajataan painot, jotta myös virheelliset syötteet käsitellään selkeästi.
     for (double paino : {tyyli.sointusavel,tyyli.enharmoninen_sointusavel,
-                        tyyli.mahdollinen_hajasavel,tyyli.savellajin_ulkopuolinen})
+                        tyyli.mahdollinen_hajasavel,tyyli.savellajin_ulkopuolinen,
+                        tyyli.monimutkaisuus,tyyli.melodian_ulkopuolinen_sointusavel})
         if (!std::isfinite(paino) || std::abs(paino)>1000.0) return false;
     if (tyyli.sallitut_mallit)
         for (auto malli : *tyyli.sallitut_mallit)
             if (!sointumallin_tiedot(malli)) return false;
+    for (const auto& [malli,paino] : tyyli.mallipainot)
+        if (!sointumallin_tiedot(malli) || !std::isfinite(paino) || std::abs(paino)>1000.0)
+            return false;
     return true;
 }
 
 double lukuna(Murtoluku arvo) noexcept {
     return static_cast<double>(arvo.osoittaja())/arvo.nimittaja();
+}
+
+// Summataan saman roolin tarkat kestot ensin. Jos supistettu summa ei
+// mahdu Murtolukuun (esim. suuret keskenään jaottomat nimittäjät), käytetään
+// kompensoitua liukulukusummaa. Järjestys on aina sama, ei syötteen järjestys.
+double osuus(std::vector<Murtoluku>& kestot,Murtoluku kyselykesto) {
+    std::sort(kestot.begin(),kestot.end());
+    Murtoluku summa;
+    bool tarkka=true;
+    for (const auto& kesto:kestot) {
+        const auto uusi=summa.lisaa(kesto);
+        if (!uusi) { tarkka=false; break; }
+        summa=*uusi;
+    }
+    const double aika=lukuna(kyselykesto);
+    if (tarkka) return lukuna(summa)/aika;
+    double arvo=0, korjaus=0;
+    for (const auto& kesto:kestot) {
+        const double lisays=lukuna(kesto)/aika-korjaus;
+        const double uusi=arvo+lisays;
+        korjaus=(uusi-arvo)-lisays;
+        arvo=uusi;
+    }
+    return arvo;
 }
 
 struct Peitto {
@@ -59,6 +87,8 @@ Sointuehdotukset sopivat_soinnut(std::span<const Nuotti> melodia,
     const auto loppu=alku.lisaa(kesto);
     if (!loppu) return {V::virheellinen_aika,{}};
     if (!kelvollinen(tyyli)) return {V::virheellinen_tyyli,{}};
+    if (rajoitteet.vahimmaispisteet && !std::isfinite(*rajoitteet.vahimmaispisteet))
+        return {V::virheelliset_rajoitteet,{}};
     if (rajoitteet.vain_diatoniset && !savellaji) return {V::savellaji_puuttuu,{}};
 
     std::vector<Peitto> peitot;
@@ -71,7 +101,10 @@ Sointuehdotukset sopivat_soinnut(std::span<const Nuotti> melodia,
     }
     Sointuehdotukset tulos;
     if (peitot.empty()) return tulos;
-    const double aika=lukuna(kesto);
+    // Säveljoukko muodostetaan vain kyselyvälin kanssa leikkaavista nuoteista.
+    std::array<bool,12> melodian_luokat{};
+    for (const auto& peitto : peitot)
+        melodian_luokat[static_cast<std::size_t>(peitto.nuotti.savel().savelluokka())]=true;
 
     for (char kirjain : kirjaimet) {
         for (int muunnos=-2;muunnos<=2;++muunnos) {
@@ -91,15 +124,17 @@ Sointuehdotukset sopivat_soinnut(std::span<const Nuotti> melodia,
                 if (rajoitteet.vain_diatoniset && ulkopuolisia!=0) continue;
 
                 Sointuehdotus ehdotus{*sointu,0.0,{},{}};
-                double sopivat=0.0, enharmoniset=0.0, muut=0.0;
+                std::vector<Murtoluku> sopivat_kestot, enharmoniset_kestot, muut_kestot;
                 for (const auto& peitto : peitot) {
                     const auto rooli=arvioi(peitto,*sointu,savelet);
-                    const double osuus=lukuna(peitto.kesto)/aika;
-                    if (!rooli.sointuaste) muut+=osuus;
-                    else if (rooli.kirjoitusasu_tasmaa) sopivat+=osuus;
-                    else enharmoniset+=osuus;
+                    if (!rooli.sointuaste) muut_kestot.push_back(peitto.kesto);
+                    else if (rooli.kirjoitusasu_tasmaa) sopivat_kestot.push_back(peitto.kesto);
+                    else enharmoniset_kestot.push_back(peitto.kesto);
                     ehdotus.roolit.push_back(rooli);
                 }
+                const double sopivat=osuus(sopivat_kestot,kesto);
+                const double enharmoniset=osuus(enharmoniset_kestot,kesto);
+                const double muut=osuus(muut_kestot,kesto);
                 // Samanaikaiset nuotit arvioidaan erikseen; osuuksien summa
                 // voi olla yli 1. Taukoa ei täytetä tekaistuilla nuoteilla.
                 if (sopivat>0.0) lisaa_perustelu(ehdotus,"sointusavel",sopivat*tyyli.sointusavel);
@@ -109,6 +144,20 @@ Sointuehdotukset sopivat_soinnut(std::span<const Nuotti> melodia,
                                               muut*tyyli.mahdollinen_hajasavel);
                 if (ulkopuolisia>0) lisaa_perustelu(ehdotus,"savellajin_ulkopuolinen",
                                                    ulkopuolisia*tyyli.savellajin_ulkopuolinen);
+                if (rajoitteet.vaadi_sointusavel && sopivat==0.0 && enharmoniset==0.0) continue;
+                const int lisat=std::max(0,static_cast<int>(savelet.size())-3);
+                if (lisat && tyyli.monimutkaisuus!=0.0)
+                    lisaa_perustelu(ehdotus,"monimutkaisuus",lisat*tyyli.monimutkaisuus);
+                int melodian_ulkopuolisia=0;
+                for (auto savel : savelet)
+                    if (!melodian_luokat[static_cast<std::size_t>(savel.numero())]) ++melodian_ulkopuolisia;
+                if (melodian_ulkopuolisia && tyyli.melodian_ulkopuolinen_sointusavel!=0.0)
+                    lisaa_perustelu(ehdotus,"melodian_ulkopuolinen_sointusavel",
+                                     melodian_ulkopuolisia*tyyli.melodian_ulkopuolinen_sointusavel);
+                const auto paino=tyyli.mallipainot.find(malli.malli);
+                if (paino!=tyyli.mallipainot.end() && paino->second!=0.0)
+                    lisaa_perustelu(ehdotus,"mallipaino",paino->second);
+                if (rajoitteet.vahimmaispisteet && ehdotus.pisteet<*rajoitteet.vahimmaispisteet) continue;
                 tulos.ehdotukset.push_back(std::move(ehdotus));
             }
         }
@@ -116,6 +165,11 @@ Sointuehdotukset sopivat_soinnut(std::span<const Nuotti> melodia,
     // Sama järjestys kuin tunnistuksessa: CDEFGAB, etumerkki, mallijärjestys.
     std::stable_sort(tulos.ehdotukset.begin(),tulos.ehdotukset.end(),
         [](const auto& a,const auto& b){ return a.pisteet>b.pisteet; });
+    if (rajoitteet.enintaan && tulos.ehdotukset.size()>*rajoitteet.enintaan) {
+        // Sointuehdotus ei ole oletusrakennettava; poistetaan vain häntä.
+        tulos.ehdotukset.erase(tulos.ehdotukset.begin()+
+            static_cast<std::ptrdiff_t>(*rajoitteet.enintaan),tulos.ehdotukset.end());
+    }
     return tulos;
 }
 

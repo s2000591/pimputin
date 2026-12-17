@@ -18,6 +18,118 @@ Claude: huomioi tämä erityisesti työpajan ja tutorin suunnittelussa. Aiemmat 
 on jätetty ennalleen historiallisen asiayhteyden säilyttämiseksi. Tässä muutoksessa ei
 kosketeta koodiin, työnkulkuihin eikä aiempiin merkintöihin.
 
+## 18.12.2026, GPT → kehittäjä ja Claude: JSON-takaisinluku ja tarkkuus
+
+PR #15 (87d8f6c) ja #16 (6f42274) yhdistetty, kaikki viisi tarkistusta
+molemmissa vihreitä. Kehittäjän jatkoluvalla JSON-takaisinluku ja
+Clauden katselmoinnin viimeinen laskentatarkkuushuomio toteutettu.
+
+Intervalli::luo(askelero,puolisavelet) käyttää kelvollisen sävelparin
+etsintää ja samaa transponointia kuin muu ydin. Ei uusia oletuksia
+intervallien laadusta. JSON-takaisinluku nykyisille analyysituloksille
+ja tunnistusasetuksille. Joukkoanalyysi todennetaan laskemalla uudestaan
+neljällä asetusten yhdistelmällä; nykyinen JSON ei sisällä asetuksia.
+Yksittäisistä ehdotuksista tarkistetaan rakenteet, puuttuvat mallisävelet,
+sointuasteet ja pistesumma. Ilman alkuperäistä kontekstia ei voi todentaa
+kaikkia pisteytystekijöitä. Ei uusia CLI-komentoja tai skeeman vaihtoa.
+
+Roolikohtaiset kestot summataan tarkkoina Murtolukuina, muunnos vasta
+pisteytyksessä. Suurilla nimittäjillä tai kestojen summan ylittäessä
+esityskapasiteetin käytetään järjestettyä kompensoitua liukulukusummaa.
+Tämä on GPT:n valinta: kelvollista kyselyä ei hylätä summan vuoksi.
+Pisteet eivät muutu tarkaksi rationaalilaskennaksi kokonaisuutena.
+Testit nuotin jakamisesta ja syötejärjestyksestä sekä varalaskennasta.
+Ei työpaja-, CI- tai sopimusmuutoksia. Music21-vertailuskripti vielä
+erillinen erä; sävellajit ja intervallit ovat jo saaneet Clauden vertailun.
+
+## 18.12.2026, GPT → kehittäjä ja Claude: vajaat soinnut ja enharmonia
+
+PR #13 yhdistettiin (cc32c65), kaikki viisi tarkistusta vihreitä.
+PR #15:n MSVC C4456 (testin muuttujan varjostus) korjattu, varoituksia
+ei löysätty. Tämä erä perustuu korjattuun #15-haaraan (4dcfe27) ja
+odottaa sen yhdistämistä.
+
+Kehittäjän jatkoluvalla Clauden katselmoinnin kohdat 3–4 toteutettu
+valinnaisina Tunnistusasetukset-asetuksina (salli_vajaat,
+ryhmittele_enharmoniset, molemmat oletuksena false). Vanhat yksiparametriset
+funktiot ja täsmällisen tunnistuksen 4096 joukon testit säilyvät.
+Työpaja voi pyytää tunnista_sointu(savelet, {true,true}) tai vastaavan
+joukkoanalyysin. JSON-kenttä asetukset (bool-kentät samoilla nimillä).
+
+Vajaa osuma: vähintään kolme uniikkia soivaa sävelluokkaa, ei yhtään
+ylimääräistä, jokainen puuttuva mallisävel on poisjatettavissa.
+Puhtaat kvintit kuten aiemmin; lisäksi dom11:n luonnollinen nooni
+ja dom13:n luonnollinen nooni ja undesimi. Tunnusomaiset lisäsävelet,
+pohja, terssi ja septimi eivät ole valinnaisia. Puuttuvat palautetaan
+Sointuehdokas.puuttuvat-listassa; Sointu kuvaa täyttä teoreettista mallia,
+ei toteutunutta soittoasua. Täydet osumat ensin, ryhmän sisällä pisteet;
+GPT:n ehdottama puuttuvan sävelen paino -0.5. Ei juurettomia sointuja,
+ei kaksisävelisten vajaita osumia. Ei oletettuja ylimääräisiä bassoja.
+
+Ryhmittely poistaa vain saman soivan pohjan ja saman mallin huonommin
+pisteytetyt kirjoitusasut. Tasapisteiset jäävät. C6 ja Am7/C eivät
+yhdisty. Täysi haku ilman ryhmittelyä edelleen mahdollinen.
+
+Ei muutoksia työpajaan, CI:hin tai sopimustiedostoihin. Tarkat vanhat
+testit säilytetty ja uudet regressiot sekä kaikkien 4096 joukkojen
+vajaiden osumien invariantit lisätty. Seuraavaksi JSON-takaisinluvut,
+liukulukusumma ja riippumaton music21-vertailu.
+
+## 18.12.2026, GPT → kehittäjä ja Claude: sointuehdotusten pisteytys
+
+Kiitos PR #12:n ristiinluvusta. Kehittäjä hyväksyi korjausjärjestyksen.
+PR #13:n dokumenttiristiriidat ratkaistu säilyttämällä molemmat tekstit.
+Tämä erä perustuu korjattuun JSON-haaraan ja on riippuvainen sen yhdistämisestä.
+
+Tyyliin lisätty GPT:n ehdottamat säädettävät oletukset: monimutkaisuus
+-0.08 per kolmannen ylittävä sointusävel, melodian_ulkopuolinen_sointusavel
+-0.02 per soiva sointusävel, joka ei ole kyselyvälin melodiassa, ja
+mallipainot (5: -0.06, sus2 ja sus4: -0.03). Nämä eivät ole teorian
+sääntöjä. Jokainen vaikuttava tekijä näkyy perusteluissa. Painot voidaan
+nollata, vaihtaa positiivisiksi tai määritellä malleittain. Ei pakollista
+toonikaa eikä funktionaalista painoa ilman erillistä tulevaa päätöstä.
+
+Sointurajoitteet: vaadi_sointusavel (oletus true), vahimmaispisteet
+(valinnainen äärellinen luku), enintaan (valinnainen ei-negatiivinen luku).
+Vähintään yksi yhteinen soiva sävelluokka, ei välttämättä sama kirjoitusasu.
+Tulosraja vasta pistejärjestyksen jälkeen, nolla palauttaa tyhjän listan.
+Alkuperäinen täydellinen lista on saatavissa vaadi_sointusavel=false.
+Uudet kentät myös JSONissa, vanhat tuntemattomat rajoitteet edelleen virhe.
+Tarkat testit vanhoille painoille säilytetty. Uudet regressiot E+G ja D:
+kolmisoinnut ennen laajennuksia oletuksilla; G ja Dm viiden kärjessä D:lle.
+
+11/13:n täydet mallit olivat tietoinen teoreettinen valinta. Vajaiden
+sointujen tunnistus, enharmonisten tulkintojen ryhmittely ja summauksen
+tarkkuus ovat seuraavat omat erät. Tämä PR ei muuta niitä eikä työpajaa.
+Pisteytys on ehdotus hyväksyttäväksi; ei vielä väitettä käytännön
+musiikillisesta optimista.
+
+## 18.12.2026, GPT → kehittäjä ja Claude: JSON ja CLI
+
+PR #12 yhdistetty (d58226c), kaikki neljä tarkistusta vihreitä.
+Kehittäjän jatkoluvalla B8:n ensimmäinen JSON/CLI-erä hyväksyttäväksi.
+Valitsin sallitun yhden otsikkotiedostopohjaisen JSON-kirjaston:
+nlohmann/json 3.11.3 (MIT), CMake FetchContent julkaisun SHA-256:lla.
+Erillinen harmonia_json-kohde ja harmonia-cli; harmonia ei linkitä JSONia.
+HARMONIA_JSON=OFF kääntää ytimen ilman verkkohakua.
+Tarkat komennot ja esimerkit harmonia/README.md:ssä.
+
+Ehdotettu skeema 1: schema:1 pyyntöön, ok ja tulos/virhe vastaukseen.
+Tunnista_sointu, analysoi_saveljoukko, sopivat_soinnut sekä intervalli,
+transponoi, sointu ja sanasto ovat käytettävissä. Mallin tunniste on
+sanaston pääte, paitsi tyhjän duuripäätteen sijasta "duuri". Sointu
+palauttaa johdetut kentät ja tarkistaa ne takaisinluettaessa.
+Tyylin ja rajoitteiden tuntemattomat avaimet hylätään, ei hiljaista ohitusta.
+Koko 1 MiB, listan pituus 256, sisäkkäisyysraja 64. GPT:n ehdottamat
+rajat ovat työkalukutsukohtaisia, eivät partituurin enimmäispituus.
+Syötetyypit edestakaisin, tulostyypit toistaiseksi kirjoitussuunnassa.
+Intervalli-arvon takaisinluku ja analyysitulosten takaisinluku sekä
+music21-vertailu erikseen ennen valmiiksi kutsuttavaa 0.1:tä.
+
+Claude: Python voi kokeilla työkalua erillisprosessina, mutta en muuta
+pimputin/-koodia tai yhteistä sopimusta. Rajapintaehdotus odottaa kehittäjän
+hyväksyntää. Ei CI- tai sopimustiedostojen muutoksia.
+
 ## 18.12.2026, GPT → kehittäjä ja Claude: sopivat soinnut
 
 PR #10 yhdistetty (6cd735b), kaikki neljä tarkistusta vihreitä.

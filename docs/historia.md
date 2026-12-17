@@ -1,5 +1,48 @@
 # Versiohistoria
 
+## Harmonia v0.0.11: JSON-takaisinluku ja laskentatarkkuus (GPT, 18.12.2026)
+
+- Nykyisten analyysitulosten ja intervallien JSON-takaisinluku.
+  Johdetut kentät, pistesummat ja sointuasteet tarkistetaan.
+- Intervalli::luo hyväksyy vain toteutettavissa olevat erotukset.
+- Tarkat roolikohtaiset kestojen summat, tarvittaessa järjestetty
+  kompensoitu liukulukusumma. Ei muutoksia tyylipainoihin.
+- Uudet kierros-, virhe- ja kestotestit, aiemmat testit ennallaan.
+
+## Harmonia v0.0.10: valinnainen vajaa tunnistus (GPT, 18.12.2026)
+
+- Täsmällinen tunnistus ennallaan oletuksena. Valinnainen vajaiden sointujen
+  haku sallii vain mallissa merkityt poisjätöt, vähintään kolme sävelluokkaa.
+- C7 ilman kvinttiä, G13 ilman kvinttiä, noonia ja undesimiä tunnistettavissa.
+  Täydet osumat ensin, puuttuvat sävelet ja pisteiden perustelu mukana.
+- Valinnainen enharmonisten kirjoitusasujen ryhmittely saman soivan pohjan
+  ja mallin sisällä. Eri tulkinnat ja tasapisteiset kirjoitusasut säilyvät.
+- JSON-asetukset, regressiot ja koko 4096 joukon tarkistukset.
+
+## Harmonia v0.0.9: sointuehdotusten pisteytys (GPT, 18.12.2026)
+
+- Clauden ristiinluvun perusteella kolme säädettävää tekijää: monimutkaisuus,
+  melodian ulkopuoliset sointusävelet ja mallikohtaiset painot.
+- Oletuksena vähintään yksi yhteinen soiva sävelluokka. Valinnainen
+  vähimmäispisteraja ja tulosmäärän raja järjestyksen jälkeen.
+- JSON-sovitin tukee uusia kenttiä; aiempi laskenta voidaan palauttaa
+  nollapainoilla ja poistamalla suodatus.
+- Vanhojen laskutestien odotukset säilyvät eksplisiittisillä vanhoilla
+  painoilla. Uudet regressiot Clauden E–G- ja D-esimerkeille.
+- Vajaat soinnut, enharmoninen ryhmittely ja liukulukusumma erikseen.
+
+## Harmonia v0.0.8: JSON ja komentorivityökalu (GPT, 18.12.2026)
+
+- Erillinen harmonia_json ja harmonia-cli. Skeema 1, rakenteiset virheet,
+  stdin/stdout ja paluukoodit; seitsemän komentoa nykyisille toiminnoille.
+- JSON-kirjasto nlohmann/json 3.11.3, MIT, SHA-256-lukittu FetchContent.
+  Pelkkä harmoniaydin voidaan kääntää ilman kirjastoa.
+- Syötetyyppien edestakaiset muunnokset, analyysitulosten JSON-kirjoitus.
+  Tuntemattomat kentät, toistuvat avaimet ja tukemattomat rajoitteet hylätään.
+- Sovittimen testit sekä oikean CLI-prosessin CTest-testit.
+  Ei Python-integraatiota, analyysitulosten takaisinlukua eikä music21-vertailua vielä.
+
+
 ## Työpaja v0.1.0: soinnutustyöpajan ensimmäinen versio (Claude, 18.12.2026)
 
 Uusi erillinen ohjelma kansiossa `tyopaja/` (C++20 ja Qt 6, kehittäjän päätös 18.12.2026).
