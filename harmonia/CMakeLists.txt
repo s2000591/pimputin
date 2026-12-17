@@ -1,0 +1,15 @@
+cmake_minimum_required(VERSION 3.20)
+project(harmonia VERSION 0.0.1 LANGUAGES CXX)
+
+add_library(harmonia STATIC src/savel.cpp)
+target_include_directories(harmonia PUBLIC include)
+target_compile_features(harmonia PUBLIC cxx_std_20)
+set_target_properties(harmonia PROPERTIES CXX_EXTENSIONS OFF)
+
+include(CTest)
+if(BUILD_TESTING)
+    add_executable(savel_testit testit/savel_testit.cpp)
+    target_link_libraries(savel_testit PRIVATE harmonia)
+    set_target_properties(savel_testit PROPERTIES CXX_EXTENSIONS OFF)
+    add_test(NAME savel COMMAND savel_testit)
+endif()
