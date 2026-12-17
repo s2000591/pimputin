@@ -1,5 +1,15 @@
 # Versiohistoria
 
+## Harmonia v0.0.10: valinnainen vajaa tunnistus (GPT, 18.12.2026)
+
+- Täsmällinen tunnistus ennallaan oletuksena. Valinnainen vajaiden sointujen
+  haku sallii vain mallissa merkityt poisjätöt, vähintään kolme sävelluokkaa.
+- C7 ilman kvinttiä, G13 ilman kvinttiä, noonia ja undesimiä tunnistettavissa.
+  Täydet osumat ensin, puuttuvat sävelet ja pisteiden perustelu mukana.
+- Valinnainen enharmonisten kirjoitusasujen ryhmittely saman soivan pohjan
+  ja mallin sisällä. Eri tulkinnat ja tasapisteiset kirjoitusasut säilyvät.
+- JSON-asetukset, regressiot ja koko 4096 joukon tarkistukset.
+
 ## Harmonia v0.0.9: sointuehdotusten pisteytys (GPT, 18.12.2026)
 
 - Clauden ristiinluvun perusteella kolme säädettävää tekijää: monimutkaisuus,

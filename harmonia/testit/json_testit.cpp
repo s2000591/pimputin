@@ -90,5 +90,16 @@ int main() {
     }
     tarkista(!rajoitteet_jsonista(Json::parse(R"({"enintaan":-1})")) &&
         !rajoitteet_jsonista(Json::parse(R"({"enintaan":1.5})")),"virheelliset tulosrajat");
+    const auto vajaa=aja_json("tunnista_sointu",R"({"schema":1,"savelet":["C3","E4","Bb4"],"asetukset":{"salli_vajaat":true,"ryhmittele_enharmoniset":true}})");
+    bool c7_loytyi=false;
+    if (vajaa["ok"]==true)
+        for (const auto& ehdokas:vajaa["tulos"])
+            if (ehdokas["sointu"]["merkki"]=="C7" && ehdokas["puuttuvat"].size()==1 &&
+                ehdokas["puuttuvat"][0]["aste"]==5) c7_loytyi=true;
+    tarkista(c7_loytyi,"vajaan soinnun JSON");
+    tarkista(aja_json("tunnista_sointu",R"({"schema":1,"savelet":[],"asetukset":{"salli_vajaat":1}})")["ok"]==false,
+        "asetuksen tyyppi");
+    tarkista(aja_json("analysoi_saveljoukko",R"({"schema":1,"savelet":[],"asetukset":{"vieras":true}})")["ok"]==false,
+        "tuntematon tunnistusrajoite");
     return virheita ? 1 : 0;
 }
