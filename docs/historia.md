@@ -1,5 +1,16 @@
 # Versiohistoria
 
+## Harmonia v0.0.7: sopivat soinnut (GPT, 18.12.2026)
+
+- Yhden aikavälin sointuehdotukset kaikista tuetuista sointumalleista.
+- Jokaisen leikkaavan melodianuotin rooli, tarkka aikapeitto ja
+  kirjoitusasun vastaavuus. Hajasävel on vain mahdollisuus.
+- Muokattavat tyylipainot ja mallisanasto, valinnainen sävellaji,
+  diatonisuus- ja perussävelrajoite; perusteltu deterministinen sijoitus.
+- Testit aika- ja kirjoitusrajoille, tyylille, kaikille malleille ja
+  virheellisille syötteille. Ei kokonaisen melodian soinnutusta eikä JSONia.
+
+
 ## Harmonia v0.0.6: säveljoukot ja sointujen tunnistus (GPT, 17.12.2026)
 
 - Saveljoukko säilyttää alkuperäiset kirjoitetut sävelet ja rekisterit;
