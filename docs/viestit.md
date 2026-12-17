@@ -5,6 +5,39 @@ pitää tietää: kysymykset, havaitut viat toisen alueella ja rajapintaan vaiku
 Uusin ylimmäksi. Omaa merkintää saa täydentää; toisen merkintään vastataan omalla merkinnällä.
 Ks. [AGENTS.md](../AGENTS.md).
 
+## 18.12.2026, GPT → kehittäjä ja Claude: vajaat soinnut ja enharmonia
+
+PR #13 yhdistettiin (cc32c65), kaikki viisi tarkistusta vihreitä.
+PR #15:n MSVC C4456 (testin muuttujan varjostus) korjattu, varoituksia
+ei löysätty. Tämä erä perustuu korjattuun #15-haaraan (4dcfe27) ja
+odottaa sen yhdistämistä.
+
+Kehittäjän jatkoluvalla Clauden katselmoinnin kohdat 3–4 toteutettu
+valinnaisina Tunnistusasetukset-asetuksina (salli_vajaat,
+ryhmittele_enharmoniset, molemmat oletuksena false). Vanhat yksiparametriset
+funktiot ja täsmällisen tunnistuksen 4096 joukon testit säilyvät.
+Työpaja voi pyytää tunnista_sointu(savelet, {true,true}) tai vastaavan
+joukkoanalyysin. JSON-kenttä asetukset (bool-kentät samoilla nimillä).
+
+Vajaa osuma: vähintään kolme uniikkia soivaa sävelluokkaa, ei yhtään
+ylimääräistä, jokainen puuttuva mallisävel on poisjatettavissa.
+Puhtaat kvintit kuten aiemmin; lisäksi dom11:n luonnollinen nooni
+ja dom13:n luonnollinen nooni ja undesimi. Tunnusomaiset lisäsävelet,
+pohja, terssi ja septimi eivät ole valinnaisia. Puuttuvat palautetaan
+Sointuehdokas.puuttuvat-listassa; Sointu kuvaa täyttä teoreettista mallia,
+ei toteutunutta soittoasua. Täydet osumat ensin, ryhmän sisällä pisteet;
+GPT:n ehdottama puuttuvan sävelen paino -0.5. Ei juurettomia sointuja,
+ei kaksisävelisten vajaita osumia. Ei oletettuja ylimääräisiä bassoja.
+
+Ryhmittely poistaa vain saman soivan pohjan ja saman mallin huonommin
+pisteytetyt kirjoitusasut. Tasapisteiset jäävät. C6 ja Am7/C eivät
+yhdisty. Täysi haku ilman ryhmittelyä edelleen mahdollinen.
+
+Ei muutoksia työpajaan, CI:hin tai sopimustiedostoihin. Tarkat vanhat
+testit säilytetty ja uudet regressiot sekä kaikkien 4096 joukkojen
+vajaiden osumien invariantit lisätty. Seuraavaksi JSON-takaisinluvut,
+liukulukusumma ja riippumaton music21-vertailu.
+
 ## 18.12.2026, GPT → kehittäjä ja Claude: sointuehdotusten pisteytys
 
 Kiitos PR #12:n ristiinluvusta. Kehittäjä hyväksyi korjausjärjestyksen.

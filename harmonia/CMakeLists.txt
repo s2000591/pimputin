@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(harmonia VERSION 0.0.9 LANGUAGES CXX)
+project(harmonia VERSION 0.0.10 LANGUAGES CXX)
 
 add_library(harmonia STATIC src/savel.cpp src/intervalli.cpp src/savellaji.cpp src/murtoluku.cpp src/nuotti.cpp src/sointu.cpp src/saveljoukko.cpp src/sopivat_soinnut.cpp)
 target_include_directories(harmonia PUBLIC include)

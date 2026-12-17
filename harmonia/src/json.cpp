@@ -139,11 +139,23 @@ J kasittele(std::string_view toiminto,const J& j) {
         return virhe("tuntematon_schema","Only schema 1 is supported.");
 
     if (toiminto=="tunnista_sointu" || toiminto=="analysoi_saveljoukko") {
-        if (!kentat(j,{"schema","savelet"}) || !j.contains("savelet")) return syotevirhe();
+        if (!kentat(j,{"schema","savelet","asetukset"}) || !j.contains("savelet")) return syotevirhe();
         const auto s=lue_lista<Savel>(j["savelet"],savel_jsonista);
         if (!s) return syotevirhe();
-        if (toiminto=="tunnista_sointu") return onnistui(lista(tunnista_sointu(*s)));
-        return onnistui(jsoniksi(analysoi_saveljoukko(*s)));
+        Tunnistusasetukset asetukset;
+        if (j.contains("asetukset")) {
+            const auto& a=j["asetukset"];
+            if (!kentat(a,{"salli_vajaat","ryhmittele_enharmoniset"})) return syotevirhe();
+            for (const auto& [avain,kohde]:std::initializer_list<std::pair<const char*,bool*>>{
+                    {"salli_vajaat",&asetukset.salli_vajaat},
+                    {"ryhmittele_enharmoniset",&asetukset.ryhmittele_enharmoniset}}) {
+                if (!a.contains(avain)) continue;
+                if (!a[avain].is_boolean()) return syotevirhe();
+                *kohde=a[avain].get<bool>();
+            }
+        }
+        if (toiminto=="tunnista_sointu") return onnistui(lista(tunnista_sointu(*s,asetukset)));
+        return onnistui(jsoniksi(analysoi_saveljoukko(*s,asetukset)));
     }
     if (toiminto=="sopivat_soinnut") {
         if (!kentat(j,{"schema","melodia","savellaji","alku","kesto","tyyli","rajoitteet"})

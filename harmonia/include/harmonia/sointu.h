@@ -46,7 +46,7 @@ enum class Sointulaatu { kvintti, duuri, molli, vahennetty, ylinouseva, sus2, su
 struct Sointusavel {
     int aste;          // Esim. #11 on aste 11.
     int puolisavelet;  // #11 = 18 puolisäveltä pohjasta.
-    // Varaus tulevaan vajaiden sointujen tunnistukseen, ei käytössä 0.1:ssä.
+    // Tämän mallin sävelen saa jättää pois valinnaisessa vajaassa tunnistuksessa.
     bool poisjatettavissa;
     bool operator==(const Sointusavel&) const noexcept = default;
 };

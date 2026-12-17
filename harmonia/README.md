@@ -1,4 +1,4 @@
-# Harmonia 0.0.9 – JSON-sovitin
+# Harmonia 0.0.10 – JSON-sovitin
 
 Itsenäinen C++20-harmoniaydin. Ei verkkoa ajon aikana, ei Qt:ta.
 JSON-sovitin käyttää nlohmann/json 3.11.3:a (MIT); CMake lataa
@@ -35,8 +35,8 @@ sisäkkäisyysraja 64. Tuntemattomat kentät ja toistuvat avaimet hylätään.
 
 | Komento | Kentät schema-kentän lisäksi |
 |---|---|
-| tunnista_sointu | savelet (lista kirjoitettuja säveliä) |
-| analysoi_saveljoukko | savelet |
+| tunnista_sointu | savelet (lista kirjoitettuja säveliä), valinnainen asetukset |
+| analysoi_saveljoukko | savelet, valinnainen asetukset |
 | sopivat_soinnut | melodia, alku, kesto; valinnaiset savellaji, tyyli, rajoitteet |
 | intervalli | alku, loppu (sävelnimi) |
 | transponoi | savel, askelero, puolisavelet |
@@ -55,6 +55,16 @@ null. Sointumallin tunniste on sanaston pääte, duurille "duuri"; käytä
 sanasto-komentoa tunnisteiden hakemiseen. Sointu palautetaan myös laatu-,
 lisat-, merkki-, savelluokat- ja kaannos-kentillä. Johdettujen kenttien
 ristiriita hylätään. Merkkiä ei jäsennetä.
+
+Tunnistusasetukset: `{"salli_vajaat":true,"ryhmittele_enharmoniset":true}`.
+Molemmat oletuksena false. Vajaa osuma vaatii vähintään kolme soivaa
+sävelluokkaa, kaikki pakolliset mallisävelet, ei ylimääräisiä. Pois voidaan
+jättää malliin merkityt puhtaat kvintit sekä dominantti-11:n luonnollinen
+nooni ja dominantti-13:n luonnollinen nooni/undesimi. Puuttuvat palautetaan
+`puuttuvat`-listana; täsmälliset osumat tulevat aina ensin, sitten pisteet.
+Soinnun `savelluokat` on täysi malli, ei väite todella soivista sävelistä.
+Ryhmittely poistaa saman soivan pohjan ja mallin huonommat kirjoitusasut;
+tasapisteiset ja eri musiikilliset tulkinnat säilyvät.
 
 Tyylissä sallitut_mallit: null/puuttuva = kaikki, [] = ei yhtään.
 Painot: sointusavel, enharmoninen_sointusavel, mahdollinen_hajasavel,

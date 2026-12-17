@@ -1,6 +1,8 @@
 #include "harmonia/saveljoukko.h"
 
 #include <algorithm>
+#include <bit>
+#include <map>
 #include <tuple>
 #include <utility>
 
@@ -78,13 +80,26 @@ const std::vector<Sanastorivi>& sanasto() {
     return rivit;
 }
 
-std::vector<Sointuehdokas> tunnista(const Kooste& kooste) {
+std::vector<Sointuehdokas> tunnista(const Kooste& kooste,
+                                    const Tunnistusasetukset& asetukset) {
     std::vector<Sointuehdokas> tulos;
     if (!kooste.basso) return tulos;
     const auto basso = kooste.basso->kirjoitettu_savelluokka();
     for (const auto& rivi : sanasto()) {
-        // Täsmällinen osuma: yksikään ylimääräinen tai puuttuva luokka ei käy.
-        if (rivi.maski != kooste.maski) continue;
+        // Ylimääräinen sävel ei koskaan kelpaa. Vajaa osuma on erikseen pyydettävä.
+        if ((rivi.maski & kooste.maski)!=kooste.maski) continue;
+        std::vector<Sointusavel> puuttuvat;
+        if (rivi.maski!=kooste.maski) {
+            if (!asetukset.salli_vajaat || std::popcount(kooste.maski)<3) continue;
+            const auto rakenne=sointumallin_tiedot(rivi.sointu.malli())->savelet();
+            bool pakollinen_puuttuu=false;
+            for (std::size_t i=0;i<rakenne.size();++i) {
+                if (kooste.maski & bitti(rivi.kirjoitetut[i].numero())) continue;
+                if (!rakenne[i].poisjatettavissa) { pakollinen_puuttuu=true; break; }
+                puuttuvat.push_back(rakenne[i]);
+            }
+            if (pakollinen_puuttuu) continue;
+        }
         const auto sointu = Sointu::luo(rivi.sointu.perus(),rivi.sointu.malli(),basso);
         if (!sointu) continue;
         int poikkeamat = 0;
@@ -96,7 +111,14 @@ std::vector<Sointuehdokas> tunnista(const Kooste& kooste) {
         // Kevyt, läpinäkyvä heuristiikka, ei harmoninen funktioanalyysi.
         // Kukin erilainen poikkeava kirjoitusasu -1, pohja bassossa +0.25.
         // Kahdennus tai oktaavialan vaihto ei muuta kirjoitusasun pisteitä.
-        Sointuehdokas ehdokas{*sointu,0.0,{},poikkeamat==0,{}};
+        Sointuehdokas ehdokas{*sointu,0.0,{},poikkeamat==0,std::move(puuttuvat)};
+        // Täydet osumat sijoitetaan erikseen ennen vajaita. Pistemäärä kuvaa
+        // saman osumatyypin sisäistä järjestystä, ei todennäköisyyttä.
+        if (!ehdokas.puuttuvat.empty()) {
+            const double paino=-0.5*static_cast<double>(ehdokas.puuttuvat.size());
+            ehdokas.pisteet+=paino;
+            ehdokas.perustelut.push_back({"puuttuvat_sointusavelet",paino});
+        }
         if (poikkeamat==0) {
             ehdokas.perustelut.push_back({"kirjoitusasu_tasmaa",0.0});
         } else {
@@ -110,22 +132,50 @@ std::vector<Sointuehdokas> tunnista(const Kooste& kooste) {
         }
         tulos.push_back(std::move(ehdokas));
     }
-    // Vakaa tasajärjestys yllä kuvatun sanaston mukaan.
-    std::stable_sort(tulos.begin(),tulos.end(),
-        [](const auto& a,const auto& b){ return a.pisteet>b.pisteet; });
+    if (asetukset.ryhmittele_enharmoniset) {
+        // Vain sama soiva pohja + sama malli. Symmetrisen soinnun eri
+        // pohjat ja eri sointumallit säilyvät eri musiikillisina tulkintoina.
+        using Avain=std::pair<int,Sointumalli>;
+        std::map<Avain,double> parhaat;
+        const auto avain=[](const Sointuehdokas& e) {
+            return Avain{e.sointu.perus().numero(),e.sointu.malli()};
+        };
+        for (const auto& e:tulos) {
+            const auto [it,uusi]=parhaat.emplace(avain(e),e.pisteet);
+            if (!uusi && e.pisteet>it->second) it->second=e.pisteet;
+        }
+        std::erase_if(tulos,[&](const Sointuehdokas& e) {
+            return e.pisteet<parhaat.at(avain(e));
+        });
+    }
+    // Täsmälliset osumat ensin; kummassakin ryhmässä pisteet ja vakaa sanastojärjestys.
+    std::stable_sort(tulos.begin(),tulos.end(),[](const auto& a,const auto& b) {
+        if (a.puuttuvat.empty()!=b.puuttuvat.empty()) return a.puuttuvat.empty();
+        return a.pisteet>b.pisteet;
+    });
     return tulos;
 }
 } // namespace
 
 std::vector<Sointuehdokas> tunnista_sointu(std::span<const Savel> savelet) {
-    return tunnista(kokoa(savelet));
+    return tunnista_sointu(savelet,{});
+}
+
+std::vector<Sointuehdokas> tunnista_sointu(std::span<const Savel> savelet,
+                                         const Tunnistusasetukset& asetukset) {
+    return tunnista(kokoa(savelet),asetukset);
 }
 
 Saveljoukko analysoi_saveljoukko(std::span<const Savel> savelet) {
+    return analysoi_saveljoukko(savelet,{});
+}
+
+Saveljoukko analysoi_saveljoukko(std::span<const Savel> savelet,
+                                const Tunnistusasetukset& asetukset) {
     const auto kooste = kokoa(savelet);
     return {std::vector<Savel>(savelet.begin(),savelet.end()),
             kooste.maski,kooste.basso,intervallivektori(kooste.maski),
-            tunnista(kooste)};
+            tunnista(kooste,asetukset)};
 }
 
 } // namespace harmonia

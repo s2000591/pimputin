@@ -85,6 +85,39 @@ int main() {
     tarkista(tasabasso.basso==savel_nimesta("B#3"),"basson tasatilanne");
     tarkista(tasabasso.vaihtoehdot==tunnista_sointu(tee({"G4","E4","B#3","C4"})),"basson vakaa tasatilanne");
 
+    // Vanhat täsmälliset osumat säilyvät oletuksena. Vajaiden osumien
+    // ja enharmonisen ryhmittelyn regressiot Clauden katselmoinnista.
+    Tunnistusasetukset asetukset;
+    asetukset.salli_vajaat=true;
+    const auto c7_syote=tee({"C3","E4","Bb4"});
+    const auto c7_vajaat=tunnista_sointu(c7_syote,asetukset);
+    const auto* c7=etsi(c7_vajaat,"C",M::dom7);
+    tarkista(c7 && c7->puuttuvat==std::vector<Sointusavel>{{5,7,true}} &&
+        c7->kirjoitusasu_tasmaa,"C7 ilman kvinttiä");
+    tarkista(tunnista_sointu(c7_syote).empty(),"täsmällinen oletus säilyy");
+    const auto g13_vajaat=tunnista_sointu(tee({"G2","F3","B3","E4"}),asetukset);
+    const auto* g13=etsi(g13_vajaat,"G",M::dom13);
+    tarkista(g13 && g13->puuttuvat==std::vector<Sointusavel>{{5,7,true},{9,14,true},{11,17,true}},
+        "G13 ilman kvinttiä, noonia ja undesimiä");
+    tarkista(!etsi(tunnista_sointu(tee({"C4","E4","G4"}),asetukset),"C",M::dom7),
+        "septimi ei saa puuttua");
+    tarkista(!etsi(tunnista_sointu(tee({"E4","G4","Bb4"}),asetukset),"C",M::dom7),
+        "pohja ei saa puuttua");
+    tarkista(!etsi(tunnista_sointu(tee({"C4","E4","Bb4","F#4"}),asetukset),"C",M::dom7),
+        "ylimääräistä säveltä ei sivuuteta");
+    tarkista(tunnista_sointu(tee({"C4","E4"}),asetukset).empty(),"kaksisävelistä ei arvata vajaata");
+    const auto c_e_g=tunnista_sointu(tee({"C4","E4","G4"}),asetukset);
+    tarkista(!c_e_g.empty() && c_e_g.front().puuttuvat.empty(),"täydet ennen vajaita");
+    tarkista(analysoi_saveljoukko(c7_syote,asetukset).vaihtoehdot==c7_vajaat,
+        "analyysin asetukset");
+
+    asetukset.ryhmittele_enharmoniset=true;
+    const auto ryhmitelty=tunnista_sointu(cduuri,asetukset);
+    tarkista(etsi(ryhmitelty,"C",M::duuri) && !etsi(ryhmitelty,"Dbb",M::duuri) &&
+        !etsi(ryhmitelty,"B#",M::duuri),"sama soiva pohja ja malli ryhmitellään");
+    const auto ryhmitelty_c6=tunnista_sointu(tee({"C4","E4","G4","A4"}),asetukset);
+    tarkista(etsi(ryhmitelty_c6,"C",M::duuri6) && etsi(ryhmitelty_c6,"A",M::m7),
+        "eri musiikilliset tulkinnat säilyvät");
     // Jokainen hyväksytty kirjoitettu sointumalli löytyy täsmällisenä.
     // Samalla lasketaan riippumaton odotettu ehdokasmäärä jokaiselle maskille.
     std::array<int,4096> odotetut{};
@@ -125,6 +158,29 @@ int main() {
         const int n=static_cast<int>(savelet.size());
         tarkista(std::accumulate(odotettu.begin(),odotettu.end(),0)==n*(n-1)/2,"parien määrä");
         tarkista(analyysi.vaihtoehdot.size()==static_cast<std::size_t>(odotetut[joukko]),"kaikki ja vain täydet osumat");
+        // Vajaiden osumien koko joukkoavaruus: ei ylimääräisiä, kaikki
+        // puuttuvat todella puuttuvat ja ovat mallissa poisjätettäviä.
+        const auto laajennettu=tunnista_sointu(savelet,asetukset);
+        bool vajaa_nahty=false;
+        for (const auto& ehdokas:laajennettu) {
+            const unsigned mask=maski(ehdokas.sointu);
+            tarkista((mask & joukko)==joukko,"vajaa osuma ei sivuuta ylimääräistä");
+            if (ehdokas.puuttuvat.empty()) {
+                tarkista(!vajaa_nahty && mask==joukko,"täydet osumat ennen vajaita");
+            } else {
+                vajaa_nahty=true;
+                tarkista(n>=3,"vähintään kolme eri säveltä");
+                unsigned puuttuva_maski=0;
+                for (const auto& osa:ehdokas.puuttuvat) {
+                    const auto rakenne=sointumallin_tiedot(ehdokas.sointu.malli())->savelet();
+                    tarkista(osa.poisjatettavissa &&
+                        std::find(rakenne.begin(),rakenne.end(),osa)!=rakenne.end(),
+                        "puuttuva osa on sallittu mallisävel");
+                    puuttuva_maski |= 1u<<((ehdokas.sointu.perus().numero()+osa.puolisavelet)%12);
+                }
+                tarkista(puuttuva_maski==(mask & ~joukko),"kaikki ja vain puuttuvat");
+            }
+        }
         if (!analyysi.vaihtoehdot.empty()) ++nimettavia;
         double edellinen=1000.0;
         for (const auto& e : analyysi.vaihtoehdot) {
