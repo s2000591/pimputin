@@ -18,3 +18,24 @@ Ks. [suunnitelma.md](suunnitelma.md), Versio 1.
 ## Muutosjono (uudet ideat)
 
 Ideat kirjataan tänne ja toteutetaan luvalla.
+
+### Ideat 17.12.2026: GiantMIDI-aineistosta (Claude, kehittäjän pyynnöstä; ei toteutuslupaa)
+
+Tausta ja luvut: [giantmidi.md](giantmidi.md).
+
+- **Opittu generaattori:** melodian ja basson Markov-taulut vaikeustasoittain (`pimputin/data/giantmidi.json`),
+  taitomallin painot päälle. Kokeilu `tests/giant_demo.py`.
+- **Kuviot asioina:** yleisimmät 4 nuotin kuviot (asteikko, heiluri, käännös, murtosointu) taitomalliin,
+  jotta ohjelma oppii, mitkä muodot luetaan hitaasti, ei vain mitkä nuotit.
+- **Kahden äänen otteet** (terssi, seksti, oktaavi, kvintti) ja kolmisointujen käännökset sointutilaan.
+- **Mollisävellajit** ja keski-C:n alueen apuviivat aikaisemmin.
+- **Soiton analyysi:** (1) sekaannusmatriisi: mikä nuotti luetaan miksi (viereinen viiva/väli,
+  oktaavi, väärä avain); (2) epäröintikartta: mitä ennen reaktioaika venyy (hyppy, apuviiva,
+  etumerkki, avaimen vaihto); (3) virhetyypit: väärä suunta, oikea suunta mutta väärä koko,
+  etumerkki unohtui, naapurikosketin (lipsahdus, ei lukuvirhe); (4) tasaisuus ja soinnun hajonta
+  pianistien vertailuarvoja vasten; (5) tempon ajautuminen (kiirehtii / laahaa) ja systemaattinen
+  etu- tai jälkijättö (MIDI-viive pois kalibroimalla); (6) eteenpäin lukeminen: nuotit piiloon
+  soittokohdan takaa tai edestä ja mitataan, montako nuottia eteenpäin silmä ehtii;
+  (7) velocityn tasaisuus; (8) väsymys: tarkkuus session kuluessa, ehdota taukoa.
+- **Oikeat katkelmat:** helpoimmista vapaista kappaleista (esim. Czerny op. 599) poimitut fraasit
+  harjoituksiksi vaatisivat kvantisoinnin; parempi lähde nuoteista koodatut tiedostot (Mutopia).
