@@ -152,3 +152,7 @@ Nämä ovat samalla tutorin työkalut: jokainen ottaa ja palauttaa JSON:ksi muut
    käyttöliittymässä? Ytimessä ehdotus on englantilaiset, näyttömuoto valittavissa.
 4. Ensimmäinen toteutettava osa: ehdotus `Savel`, `Intervalli`, `Sointu`, `tunnista_sointu` ja
    `sopivat_soinnut`, koska soinnutustyöpajan A/B-kuuntelu tarvitsee vain ne.
+5. **Kieli:** kehittäjä toivoo C++-versiota ennemmin kuin myöhemmin (17.12.2026). Kirjoitetaanko
+   harmoniaydin Pythonilla (nopea kokeilu, music21-vertailu helppo) vai suoraan C++:lla? Jos
+   Pythonilla, rakenteet pidetään sellaisina, että ne kääntyvät suoraan C++:n structeiksi
+   (ei dynaamisia kenttiä, ei perintähierarkioita).

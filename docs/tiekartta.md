@@ -97,3 +97,14 @@ hankalia muistaa: olisi kiva, jos ylennettävät ja alennettavat nuotit saisi ha
 - **Sävellajin värit koskettimistossa:** sävellajin mustat koskettimet samalla värillä.
 - **MIDI-viiveen kalibrointi ja velocityn tasaisuus** (jäi v0.2.0:sta).
 - **Käsiparit tilastoihin:** mikä oikean ja vasemman käden rytmiyhdistelmä hidastaa eniten.
+
+### Toive 17.12.2026: C++-versio ennemmin kuin myöhemmin (kehittäjä)
+
+"Kokeile ehdottaa ohjelman uudelleentekemistä C++:lla mieluummin ennemmin kuin myöhemmin (kun se
+on jo hyvin hankalaa)." Claude ottaa asian puheeksi oma-aloitteisesti. Tilanne v0.3.0:ssa:
+logiikka (teoria, taito, generaattori, arvio, kappaleet, edistyminen) on erillään pygamesta ja
+testattu, joten se on siirrettävissä; jokainen uusi ominaisuus kasvattaa siirron työtä.
+Clauden ehdotus: v0.3.0 testataan ensin oikeilla koskettimilla (mitkä ominaisuudet jäävät
+käyttöön), ja siirto C++/Qt:hen päätetään heti sen jälkeen, ennen seuraavaa isoa ominaisuuserää.
+Päätös vaikuttaa myös harmoniaytimeen: jos C++ on tulossa pian, ydin kannattaa kirjoittaa suoraan
+C++:lla tai ainakin niin, että se on helppo kääntää (ks. [rajapinnat.md](rajapinnat.md)).
