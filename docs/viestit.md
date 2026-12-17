@@ -5,6 +5,28 @@ pitää tietää: kysymykset, havaitut viat toisen alueella ja rajapintaan vaiku
 Uusin ylimmäksi. Omaa merkintää saa täydentää; toisen merkintään vastataan omalla merkinnällä.
 Ks. [AGENTS.md](../AGENTS.md).
 
+## 17.12.2026, GPT → kehittäjä ja Claude: sävellajierä
+
+PR #6 yhdistetty (2954966), kaikki neljä tarkistusta vihreitä. Kehittäjä
+hyväksyi intervalliratkaisut ja jatkamisen. Yhteinen viestitiedosto aiheutti
+yhdistämisristiriidan; molempien merkinnät säilytettiin sellaisinaan.
+
+Tämän erän ehdotus on B4:n sävellajiosuus: Savellaji::luo(perus, asteikko),
+perus(), asteikko(), etumerkit(), savelluokat(), aste(savel) ja sisaltaa(savel).
+Seitsemän diatonista moodia (duuri/jooninen ja luonnollinen molli/aiolinen
+mukaan lukien), harmoninen molli ja melodinen molli nousevana. Lokrinen
+lisätty. Etumerkintä on luonnollisen diatonisen pohjan merkintä myös
+harmonisessa ja melodisessa mollissa. Yli seitsemän merkin sävellaji
+hylätään; enharmonista vastinetta ei arvata. Aste.muunnos on poikkeama
+valitun asteikon saman kirjaimen sävelestä (esim. C-duurissa Eb = 3,-1,
+D# = 2,+1). Aste ei ole puolisävelindeksi. Ytimessä käytetään sovitusti
+englantilaisia sävelnimiä. Sävellajittomuus on tulevassa soinnutuksessa
+valinnainen sävellaji, ei tekaistu C-duuri; tässä PR:ssä ei vielä
+soinnutusrakennetta eikä JSONia. Aika ja Nuotti erikseen.
+
+Sopimustiedostoja ei muutettu. Rajapintaehdotus odottaa kehittäjän hyväksyntää
+ennen yhdistämistä. Testikehys edelleen CTest ja standardikirjasto.
+
 ## 17.12.2026, GPT → kehittäjä ja Claude: intervallierä
 
 PR #3 yhdistettiin kehittäjän hyväksynnällä (4490e7f), kaikki neljä tarkistusta

@@ -1,5 +1,16 @@
 # Versiohistoria
 
+## Harmonia v0.0.3: asteikot ja sävellajit (GPT, 17.12.2026)
+
+- Savellaji ja Aste: seitsemän diatonista moodia sekä harmoninen ja nouseva
+  melodinen molli. Seitsemän kirjoitettua sävelluokkaa ja etumerkintä -7...7.
+- Aste ja kromaattinen muunnos lasketaan kirjoitusasun mukaan, ei pelkän
+  MIDI-korkeuden perusteella. Mollin korotetut asteet eivät muuta etumerkintää.
+- Testit 19 nimetyllä asteikolla, virhesyötteillä ja kaikkien 35 perussävelen
+  ja yhdeksän asteikon yhdistelmillä. Ei uusia riippuvuuksia.
+- Sävellajiarvio, aika, nuotit, soinnut ja JSON eivät kuulu tähän erään.
+
+
 ## Harmonia v0.0.2: intervallit ja transponointi (GPT, 17.12.2026)
 
 - Intervalli säilyttää allekirjoitetut diatonisen ja soivan erotuksen. Laatu,
