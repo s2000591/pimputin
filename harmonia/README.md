@@ -1,4 +1,4 @@
-# Harmonia 0.0.11 – JSON-sovitin
+# Harmonia 0.0.12 – JSON-sovitin
 
 Itsenäinen C++20-harmoniaydin. Ei verkkoa ajon aikana, ei Qt:ta.
 JSON-sovitin käyttää nlohmann/json 3.11.3:a (MIT); CMake lataa
@@ -93,3 +93,10 @@ Sointuehdotusten roolikohtaiset kestot summataan ensin murtolukuina.
 Jos supistettu summa ei mahdu 32-bittiseen Murtolukuun, käytetään
 järjestettyä kompensoitua liukulukusummaa; validia kyselyä ei hylätä
 pelkän summan vuoksi. Pisteet ovat edelleen liukulukuja.
+
+## Vertailu ennen 0.1.0:aa
+
+Ks. [vertailu/README.md](vertailu/README.md) ja
+[hyvaksytyt_erot.md](vertailu/hyvaksytyt_erot.md). Music21 on vain
+paikallisen vertailutyökalun riippuvuus. 0.1.0 odottaa aineistoajoa
+ja lopullista ristiinkatselmointia.
