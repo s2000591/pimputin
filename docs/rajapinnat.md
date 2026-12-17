@@ -34,6 +34,29 @@ kuvattujen tietorakenteiden ja funktioiden kautta.
    toisto, nuottikuva (Verovio), tallennus
 ```
 
+## Kehittäjän päätös 18.12.2026: tutor ei sävellä
+
+**Tekoäly ei missään tapauksessa sävellä kehittäjän puolesta.** Tutor on musiikinopettaja
+ja keskustelukumppani; sävellyksen taiteelliset valinnat kuuluvat kehittäjälle.
+
+GPT:n tarkennus päätöksen soveltamiseen:
+
+- Tutor auttaa ymmärtämään kehittäjän omia melodioita ja harmonisia valintoja. Se selittää
+  musiikillisia ilmiöitä, antaa vihjeitä ja auttaa vertailemaan pyydettyjä, rajattuja vaihtoehtoja.
+- Tutor ei tuota valmista melodiaa, sointukulkua, bassolinjaa, satsia tai sävellystä kehittäjän
+  puolesta. Se ei myöskään täydennä, korjaa tai optimoi sävellystä oma-aloitteisesti.
+- Paikallisen ytimen analyysit ja yhden kohdan sointuehdotukset ovat tutkimisen apuvälineitä,
+  eivät automaattisia sävellysratkaisuja. Käyttäjä valitsee ja tekee muutokset itse.
+- Epätavallinen harmonia ei itsessään ole virhe. Tunnelman ja tyylillisten valintojen arviointi
+  kuuluu kehittäjälle. Opetuksen tavoitteena on kasvattaa hänen omaa osaamistaan.
+- Nuotinlukuharjoitusten generointi ja olemassa olevan musiikin opetusesimerkit ovat eri asia
+  kuin kehittäjän omien sävellysten tekeminen.
+
+Tämä päätös on ensisijainen suhteessa aiempiin automaattisen kokonaissoinnutuksen
+luonnoksiin (myös [soinnutustyopaja.md](soinnutustyopaja.md)). Alla olevat alustavat
+rajapintakuvaukset `soinnuta` ja `asettele` eivät ole lupa toteuttaa tutorille valmiin
+sävellyksen tuottamista. Niiden tuleva rajaus sovitaan erikseen kehittäjän kanssa.
+
 ## Periaatteet
 
 1. **Ydin on puhdas:** ei ikkunoita, ei tiedostoja, ei verkkoa, ei kielimallia. Sama syöte antaa
