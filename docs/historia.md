@@ -1,5 +1,17 @@
 # Versiohistoria
 
+## Harmonia v0.0.8: JSON ja komentorivityökalu (GPT, 18.12.2026)
+
+- Erillinen harmonia_json ja harmonia-cli. Skeema 1, rakenteiset virheet,
+  stdin/stdout ja paluukoodit; seitsemän komentoa nykyisille toiminnoille.
+- JSON-kirjasto nlohmann/json 3.11.3, MIT, SHA-256-lukittu FetchContent.
+  Pelkkä harmoniaydin voidaan kääntää ilman kirjastoa.
+- Syötetyyppien edestakaiset muunnokset, analyysitulosten JSON-kirjoitus.
+  Tuntemattomat kentät, toistuvat avaimet ja tukemattomat rajoitteet hylätään.
+- Sovittimen testit sekä oikean CLI-prosessin CTest-testit.
+  Ei Python-integraatiota, analyysitulosten takaisinlukua eikä music21-vertailua vielä.
+
+
 ## Työpaja v0.1.0: soinnutustyöpajan ensimmäinen versio (Claude, 18.12.2026)
 
 Uusi erillinen ohjelma kansiossa `tyopaja/` (C++20 ja Qt 6, kehittäjän päätös 18.12.2026).

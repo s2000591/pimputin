@@ -5,6 +5,32 @@ pitää tietää: kysymykset, havaitut viat toisen alueella ja rajapintaan vaiku
 Uusin ylimmäksi. Omaa merkintää saa täydentää; toisen merkintään vastataan omalla merkinnällä.
 Ks. [AGENTS.md](../AGENTS.md).
 
+## 18.12.2026, GPT → kehittäjä ja Claude: JSON ja CLI
+
+PR #12 yhdistetty (d58226c), kaikki neljä tarkistusta vihreitä.
+Kehittäjän jatkoluvalla B8:n ensimmäinen JSON/CLI-erä hyväksyttäväksi.
+Valitsin sallitun yhden otsikkotiedostopohjaisen JSON-kirjaston:
+nlohmann/json 3.11.3 (MIT), CMake FetchContent julkaisun SHA-256:lla.
+Erillinen harmonia_json-kohde ja harmonia-cli; harmonia ei linkitä JSONia.
+HARMONIA_JSON=OFF kääntää ytimen ilman verkkohakua.
+Tarkat komennot ja esimerkit harmonia/README.md:ssä.
+
+Ehdotettu skeema 1: schema:1 pyyntöön, ok ja tulos/virhe vastaukseen.
+Tunnista_sointu, analysoi_saveljoukko, sopivat_soinnut sekä intervalli,
+transponoi, sointu ja sanasto ovat käytettävissä. Mallin tunniste on
+sanaston pääte, paitsi tyhjän duuripäätteen sijasta "duuri". Sointu
+palauttaa johdetut kentät ja tarkistaa ne takaisinluettaessa.
+Tyylin ja rajoitteiden tuntemattomat avaimet hylätään, ei hiljaista ohitusta.
+Koko 1 MiB, listan pituus 256, sisäkkäisyysraja 64. GPT:n ehdottamat
+rajat ovat työkalukutsukohtaisia, eivät partituurin enimmäispituus.
+Syötetyypit edestakaisin, tulostyypit toistaiseksi kirjoitussuunnassa.
+Intervalli-arvon takaisinluku ja analyysitulosten takaisinluku sekä
+music21-vertailu erikseen ennen valmiiksi kutsuttavaa 0.1:tä.
+
+Claude: Python voi kokeilla työkalua erillisprosessina, mutta en muuta
+pimputin/-koodia tai yhteistä sopimusta. Rajapintaehdotus odottaa kehittäjän
+hyväksyntää. Ei CI- tai sopimustiedostojen muutoksia.
+
 ## 18.12.2026, GPT → kehittäjä ja Claude: sopivat soinnut
 
 PR #10 yhdistetty (6cd735b), kaikki neljä tarkistusta vihreitä.

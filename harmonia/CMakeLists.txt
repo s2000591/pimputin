@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(harmonia VERSION 0.0.7 LANGUAGES CXX)
+project(harmonia VERSION 0.0.8 LANGUAGES CXX)
 
 add_library(harmonia STATIC src/savel.cpp src/intervalli.cpp src/savellaji.cpp src/murtoluku.cpp src/nuotti.cpp src/sointu.cpp src/saveljoukko.cpp src/sopivat_soinnut.cpp)
 target_include_directories(harmonia PUBLIC include)
@@ -59,4 +59,43 @@ if(BUILD_TESTING)
     set_target_properties(sopivat_soinnut_testit PROPERTIES CXX_EXTENSIONS OFF)
     harmonia_varoitukset(sopivat_soinnut_testit)
     add_test(NAME sopivat_soinnut COMMAND sopivat_soinnut_testit)
+endif()
+
+# JSON on erillinen sovitin, ei harmonia-kirjaston riippuvuus.
+option(HARMONIA_JSON "Build JSON adapter and CLI" ON)
+if(HARMONIA_JSON)
+    include(FetchContent)
+    if(POLICY CMP0135)
+        cmake_policy(SET CMP0135 NEW)
+    endif()
+    # nlohmann/json 3.11.3, MIT, otsikkotiedostokirjasto.
+    # Julkaisijan ilmoittama SHA-256 tarkistetaan ennen purkamista.
+    set(JSON_BuildTests OFF CACHE INTERNAL "")
+    set(JSON_Install OFF CACHE INTERNAL "")
+    FetchContent_Declare(nlohmann_json
+        URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz
+        URL_HASH SHA256=d6c65aca6b1ed68e7a182f4757257b107ae403032760ed6ef121c9d55e81757d
+    )
+    FetchContent_MakeAvailable(nlohmann_json)
+
+    add_library(harmonia_json STATIC src/json.cpp)
+    target_link_libraries(harmonia_json PUBLIC harmonia nlohmann_json::nlohmann_json)
+    set_target_properties(harmonia_json PROPERTIES CXX_EXTENSIONS OFF)
+    harmonia_varoitukset(harmonia_json)
+
+    add_executable(harmonia-cli tyokalu/main.cpp)
+    target_link_libraries(harmonia-cli PRIVATE harmonia_json)
+    set_target_properties(harmonia-cli PROPERTIES CXX_EXTENSIONS OFF)
+    harmonia_varoitukset(harmonia-cli)
+
+    if(BUILD_TESTING)
+        add_executable(json_testit testit/json_testit.cpp)
+        target_link_libraries(json_testit PRIVATE harmonia_json)
+        set_target_properties(json_testit PROPERTIES CXX_EXTENSIONS OFF)
+        harmonia_varoitukset(json_testit)
+        add_test(NAME json COMMAND json_testit)
+        add_test(NAME cli COMMAND ${CMAKE_COMMAND}
+            -DCLI=$<TARGET_FILE:harmonia-cli>
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/testit/cli_testit.cmake)
+    endif()
 endif()

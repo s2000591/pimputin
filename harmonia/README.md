@@ -1,0 +1,68 @@
+# Harmonia 0.0.8 – JSON-sovitin
+
+Itsenäinen C++20-harmoniaydin. Ei verkkoa ajon aikana, ei Qt:ta.
+JSON-sovitin käyttää nlohmann/json 3.11.3:a (MIT); CMake lataa
+julkaisun tarkistetulla SHA-256:lla. Ensimmäinen käännös tarvitsee
+verkkoyhteyden tai paikallisen FetchContent-välimuistin. Pelkkä ydin:
+`-DHARMONIA_JSON=OFF`. Lisenssi: https://github.com/nlohmann/json/blob/v3.11.3/LICENSE.MIT
+
+## Käännös
+
+```sh
+cmake -S harmonia -B build/harmonia
+cmake --build build/harmonia --config Release
+ctest --test-dir build/harmonia -C Release --output-on-failure
+```
+
+MSVC:n oletusgeneraattorilla työkalu on build/harmonia/Release/harmonia-cli.exe,
+Linuxin yksikonfiguraatiogeneraattorilla build/harmonia/harmonia-cli.
+
+## Skeema 1 (ehdotus, hyväksyttävä PR:ssä)
+
+Yksi komento, yksi UTF-8 JSON-pyyntö stdinistä, yksi JSON-rivi stdoutiin.
+Esim. `harmonia-cli tunnista_sointu < pyynto.json`.
+
+```json
+{"schema":1,"savelet":["C4","E4","G4","A4"]}
+```
+
+Onnistunut vastaus: {"schema":1,"ok":true,"tulos":...}. Virhe:
+{"schema":1,"ok":false,"virhe":{"koodi":"...","viesti":"..."}}.
+Paluukoodi 0 onnistui, 1 pyyntövirhe, 2 väärä argumenttimäärä.
+Tyhjä tuloslista on onnistunut vastaus. Ei diagnostisia rivejä stdoutiin.
+Pyyntö enintään 1 MiB, enintään 256 säveltä/nuottia/lista,
+sisäkkäisyysraja 64. Tuntemattomat kentät ja toistuvat avaimet hylätään.
+
+| Komento | Kentät schema-kentän lisäksi |
+|---|---|
+| tunnista_sointu | savelet (lista kirjoitettuja säveliä) |
+| analysoi_saveljoukko | savelet |
+| sopivat_soinnut | melodia, alku, kesto; valinnaiset savellaji, tyyli, rajoitteet |
+| intervalli | alku, loppu (sävelnimi) |
+| transponoi | savel, askelero, puolisavelet |
+| sointu | sointu (perus, malli, valinnainen basso) |
+| sanasto | ei muita kenttiä |
+
+Esimerkki sointuehdotuksista:
+```json
+{"schema":1,"melodia":[{"savel":"E4","alku":"0","kesto":"1","aani":"mel"}],
+ "savellaji":{"perus":"C","asteikko":"duuri"},"alku":"0","kesto":"1",
+ "tyyli":{"sallitut_mallit":["duuri","m","maj7"]},
+ "rajoitteet":{"vain_diatoniset":true}}
+```
+Murtoluku on kanoninen merkkijono ("1/3", "0", "2"). Sävellaji voi olla
+null. Sointumallin tunniste on sanaston pääte, duurille "duuri"; käytä
+sanasto-komentoa tunnisteiden hakemiseen. Sointu palautetaan myös laatu-,
+lisat-, merkki-, savelluokat- ja kaannos-kentillä. Johdettujen kenttien
+ristiriita hylätään. Merkkiä ei jäsennetä.
+
+Tyylissä sallitut_mallit: null/puuttuva = kaikki, [] = ei yhtään.
+Painot: sointusavel, enharmoninen_sointusavel, mahdollinen_hajasavel,
+savellajin_ulkopuolinen. Rajoitteet: vain_diatoniset (bool), perus
+(kirjoitettu sävelluokka tai null). Muut rajoitteet eivät ole vielä tuettuja.
+
+Sovitin lukee ja kirjoittaa nykyiset työkalujen syötetyypit (Savel,
+Savelluokka, Murtoluku, Nuotti, Savellaji, Sointu, Tyyli, Sointurajoitteet).
+Analyysitulokset kirjoitetaan JSONiksi; niiden erillinen takaisinluku,
+Intervalli-arvon takaisinluku ja tulevien tietorakenteiden muunnokset
+jäävät seuraavaan erään. Ei Python-integraatiota vielä.
