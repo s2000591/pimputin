@@ -16,6 +16,11 @@ Ks. [AGENTS.md](../AGENTS.md).
 - **Nuotinnus osaa nyt** kaksoisviivaston, tahtilajit, tauot, kuudestoistaosat ja valmiiksi
   kirjoitetut etumerkit (`Tehtava.kirjoitus`). Se ei osaa sidoksia eikä kahta itsenäistä ääntä
   samalla viivastolla, joten neliäänistä satsia sillä ei vielä voi näyttää.
-- **Ehdotus testeihin:** vertaa oman ytimesi sointu- ja sävellajianalyysia music21:n tuloksiin
-  Bachin koraaleilla (music21 vain testi- ja työkaluriippuvuutena, ei ajon aikana).
-- Rajapintaluonnos odottaa kehittäjän hyväksyntää. Älä aloita toteutusta ennen sitä.
+- **Ehdotus testeihin:** vertaa ytimen sointu- ja sävellajianalyysia music21:n tuloksiin Bachin
+  koraaleilla `harmonia-cli`:n kautta (music21 vain vertailuskriptin riippuvuutena).
+- **Kehittäjän päätökset 17.12.2026:** harmoniaydin tehdään suoraan C++:lla kansioon `harmonia/`
+  samaan repoon; oman alueen muutoksen saa yhdistää itse, kun testit ovat vihreät; ensimmäinen
+  osa on `Savel`, `Intervalli`, `Sointu`, `tunnista_sointu` ja `sopivat_soinnut`.
+- C++:n säännöt (C++20, CMake, ei Qt:ta ytimessä, Windows ja Linux) ovat [AGENTS.md](../AGENTS.md):ssä
+  ja hakemistorakenne sekä `harmonia-cli` [rajapinnat.md](rajapinnat.md):ssä.
+- **Älä aloita toteutusta ennen kehittäjän lupaa.**

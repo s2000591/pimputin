@@ -134,6 +134,10 @@ Luonnokset: [AGENTS.md](../AGENTS.md) (toimintatavat), [rajapinnat.md](rajapinna
 (tietorakenteet ja ytimen funktiot) ja [viestit.md](viestit.md) (viestit agenttien välillä).
 GPT ei ole saanut lupaa aloittaa; rajapinnat sovitaan ensin (kehittäjä 17.12.2026).
 
+**Kehittäjän päätökset 17.12.2026:** harmoniaydin suoraan C++:lla, samaan repoon (`harmonia/`),
+oman alueen muutokset saa yhdistää itse vihreillä testeillä, ja ensimmäinen osa on sävel,
+intervalli, sointu, soinnun tunnistus ja melodiaan sopivien sointujen haku.
+
 ## Avoimet kysymykset
 
 - Seuraako kehittäjä jotain oppikirjaa tai kurssia? Tutor kannattaa rakentaa sen järjestyksen ympärille.

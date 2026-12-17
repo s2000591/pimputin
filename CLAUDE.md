@@ -14,4 +14,5 @@ Adaptiivinen nuotinlukuharjoitusohjelma (Python + pygame, proof of concept). Lue
 - Claude saa lisätä ideoita tiekartan muutosjonoon omasta aloitteestaan (merkitään lähteeksi Claude).
 - **Kaksi tekoälyä:** työnjako ja yhteiset toimintatavat ovat [AGENTS.md](AGENTS.md):ssä,
   harmoniaytimen rajapinnat [docs/rajapinnat.md](docs/rajapinnat.md):ssä ja viestit toiselle
-  agentille [docs/viestit.md](docs/viestit.md):ssä (luonnoksia 17.12.2026, kehittäjä hyväksyy).
+  agentille [docs/viestit.md](docs/viestit.md):ssä. Harmoniaydin tehdään C++:lla kansioon
+  `harmonia/` (kehittäjän päätös 17.12.2026); Claude ei muokkaa sitä.

@@ -1,11 +1,18 @@
 # Rajapinnat: harmoniaydin, käyttöliittymä ja tutor
 
-**Luonnos 17.12.2026 (Claude), kehittäjän hyväksyttävä.** Tausta:
+**Luonnos 17.12.2026 (Claude), kehittäjän päätökset 17.12.2026 kirjattu.** Tausta:
 [soinnutustyopaja.md](soinnutustyopaja.md). Toimintatavat: [AGENTS.md](../AGENTS.md).
 
 Tavoite: harmoniaydin (`harmonia/`, GPT), käyttöliittymä (tracker ja piano roll, myöhemmin) ja
 tutor (kielimalli API:n kautta) voidaan tehdä erikseen, koska ne puhuvat toisilleen vain tässä
 kuvattujen tietorakenteiden ja funktioiden kautta.
+
+## Kehittäjän päätökset (17.12.2026)
+
+- **Harmoniaydin kirjoitetaan suoraan C++:lla**, ei ensin Pythonilla.
+- **Sama repo:** ydin tulee kansioon `harmonia/`.
+- **Agentti saa yhdistää oman alueensa muutoksen itse**, kun testit ovat vihreät.
+- **Ensimmäinen osa:** `Savel`, `Intervalli`, `Sointu`, `tunnista_sointu` ja `sopivat_soinnut`.
 
 ```
   koskettimet / tracker / piano roll
@@ -19,15 +26,38 @@ kuvattujen tietorakenteiden ja funktioiden kautta.
 
 ## Periaatteet
 
-1. **Ydin on puhdas:** ei pygamea, ei tiedostoja, ei verkkoa, ei kielimallia. Sama syöte antaa
+1. **Ydin on puhdas:** ei ikkunoita, ei tiedostoja, ei verkkoa, ei kielimallia. Sama syöte antaa
    aina saman tuloksen.
-2. **Kaikki kulkee JSON:na.** Jokaisella tietorakenteella on `sanakirjaksi()` ja
-   `sanakirjasta()`. Sama muoto käy tallennukseen, tutorin työkalukutsuihin ja testeihin.
+2. **Kaikki kulkee JSON:na.** Jokaisella tietorakenteella on muunnos JSON:ksi ja takaisin
+   (`jsoniksi()`, `jsonista()`). Sama muoto käy tallennukseen, tutorin työkalukutsuihin ja
+   testeihin, ja se on ainoa asia, jonka Python-puoli ja C++-puoli jakavat.
 3. **Kirjoitusasu säilyy.** Gis ja As ovat eri säveliä alusta loppuun. MIDI-numero lasketaan
    sävelestä, ei koskaan toisin päin ilman sävellajia.
 4. **Epävarmuus näkyy.** Analyysi palauttaa vaihtoehdot järjestyksessä, ei yhtä totuutta.
-5. **Ajat ovat neljäsosia murtolukuina** (`fractions.Fraction`): neljäsosa = 1, kahdeksasosa = 1/2,
-   trioli = 1/3. JSON:ssa tekstinä (`"3/2"`). Pimputin käyttää liukulukuja; muunnos on rajalla.
+5. **Ajat ovat neljäsosia murtolukuina** (oma pieni `Murtoluku`: osoittaja ja nimittäjä,
+   supistettuna): neljäsosa = 1, kahdeksasosa = 1/2, trioli = 1/3. JSON:ssa tekstinä (`"3/2"`).
+   Pimputin käyttää liukulukuja; muunnos tehdään rajalla.
+
+## Toteutus C++:lla
+
+```
+harmonia/
+  CMakeLists.txt          kirjasto, komentorivityökalu ja testit; versionumero täällä
+  include/harmonia/       julkiset otsikot: savel.h, intervalli.h, sointu.h, savellaji.h,
+                          soinnutus.h, analyysi.h, json.h
+  src/                    toteutus
+  tyokalu/                harmonia-cli: lukee JSON-pyynnön, tulostaa JSON-vastauksen
+  testit/                 yksikkötestit (C++)
+  vertailu/               Python-skriptit, jotka vertaavat harmonia-cli:n tuloksia music21:een
+```
+
+- **Kirjasto** `harmonia` on se, minkä käyttöliittymä (Qt) myöhemmin linkittää.
+- **`harmonia-cli`** on sama ydin komentoriviltä: `harmonia-cli tunnista_sointu < pyynto.json`.
+  Sitä käyttävät vertailutestit, Python-kokeilut ja aluksi myös tutor (työkalukutsu = yksi
+  cli-kutsu). Näin ydintä voi käyttää ennen kuin käyttöliittymää on olemassa.
+- Alla tietorakenteet on kuvattu kielestä riippumatta. C++:ssa ne ovat `struct`eja ja
+  `enum class`eja nimiavaruudessa `harmonia`; tekstiarvot (esim. `"duuri"`) ovat JSON-muoto,
+  koodissa vastaava luettelotyyppi.
 
 ## Tietorakenteet
 
@@ -41,7 +71,8 @@ Kirjoitettu sävel. Muuttumaton ja vertailtava.
 | `oktaavi` | kokonaisluku, C4 = keski-C | `4` |
 
 Lasketut: `midi` (66), `savelluokka` (0–11), `diatoninen` (oktaavi × 7 + kirjaimen indeksi, sama
-kuin Pimputtimen `Paikka.diatoninen`), `nimi` (`"F#4"`). Tekstistä: `Savel.nimesta("Bb3")`.
+kuin Pimputtimen `Paikka.diatoninen`), `nimi` (`"F#4"`). Tekstistä: `savel_nimesta("Bb3")`
+(palauttaa tyhjän, jos teksti ei ole sävel).
 JSON: `"F#4"`.
 
 Ilman oktaavia sama on `Savelluokka` (`"F#"`): sointujen perussävelet ja sävellajit.
@@ -137,22 +168,20 @@ Nämä ovat samalla tutorin työkalut: jokainen ottaa ja palauttaa JSON:ksi muut
 
 ## Testaus
 
-- Jokaisella funktiolla omat testit `tests/harmonia/`:ssa.
-- **Vertailu music21:een Bachin koraaleilla:** soinnun tunnistus, sävellajin arvio ja
-  rinnakkaiskvinttien löytäminen tarkistetaan satoja oikeita tapauksia vasten. music21 on vain
-  testien ja työkalujen riippuvuus, ei ajonaikainen.
+- Jokaisella funktiolla omat yksikkötestit `harmonia/testit/`:ssä (ajetaan CTestillä).
+- **Vertailu music21:een Bachin koraaleilla** (`harmonia/vertailu/`): Python-skripti ajaa samat
+  soinnut ja satsit `harmonia-cli`:n ja music21:n läpi ja vertaa soinnun tunnistusta, sävellajin
+  arviota ja rinnakkaiskvinttien löytämistä. music21 on vain tämän vertailun riippuvuus.
+- **Automaattinen testiajo** kääntää ja testaa ytimen Windowsilla ja Linuxilla jokaisella
+  työnnöllä (oma työnkulku `.github/workflows/harmonia.yml`, GPT lisää sen ensimmäisen koodin
+  mukana). Pimputtimen Python-testit pysyvät omassa työnkulussaan.
 - Enharmoniset parit (Gis/As, ylinouseva kvartti / vähennetty kvintti, saksalainen sekstisointu /
   dominanttiseptimi) omina testeinään, koska ne ovat koko rakenteen syy.
 
 ## Avoimet päätökset (kehittäjälle)
 
-1. Sama repo (`harmonia/`-kansio) vai oma repo harmoniaytimelle?
-2. Saako agentti yhdistää oman alueensa pull requestin itse, kun testit ovat vihreät?
-3. Sävelten nimet: englantilaiset (B, Bb) kuten Pimputtimessa, vai suomalaiset (H, B)
-   käyttöliittymässä? Ytimessä ehdotus on englantilaiset, näyttömuoto valittavissa.
-4. Ensimmäinen toteutettava osa: ehdotus `Savel`, `Intervalli`, `Sointu`, `tunnista_sointu` ja
-   `sopivat_soinnut`, koska soinnutustyöpajan A/B-kuuntelu tarvitsee vain ne.
-5. **Kieli:** kehittäjä toivoo C++-versiota ennemmin kuin myöhemmin (17.12.2026). Kirjoitetaanko
-   harmoniaydin Pythonilla (nopea kokeilu, music21-vertailu helppo) vai suoraan C++:lla? Jos
-   Pythonilla, rakenteet pidetään sellaisina, että ne kääntyvät suoraan C++:n structeiksi
-   (ei dynaamisia kenttiä, ei perintähierarkioita).
+1. **Sävelten nimet käyttöliittymässä:** englantilaiset (B, Bb) kuten Pimputtimessa vai
+   suomalaiset (H, B)? Ytimessä ja JSON:ssa käytetään englantilaisia; näyttömuoto on
+   käyttöliittymän asia ja voidaan tehdä valittavaksi.
+2. **Pimputtimen C++-siirto:** kun se tehdään, Pimputin voi käyttää ytimen `Savel`-rakennetta
+   suoraan. Siihen asti Pimputin (Python) ja ydin (C++) eivät jaa koodia.
