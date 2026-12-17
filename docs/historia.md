@@ -1,5 +1,17 @@
 # Versiohistoria
 
+## Harmonia v0.0.5: sointusanasto (GPT, 17.12.2026)
+
+- Hyväksytyt 30 täsmällistä sointumallia, myös maj7#11 ja m11.
+  Kanoninen mallitunniste; laatu, lisät ja kirjoitetut sävelluokat johdetaan.
+- Sointumerkki, valinnainen basso, käännökset myös laajoille soinnuille.
+  Sointuun kuulumaton basso ei ole käännös.
+- Mallin sävelissä varaus tulevalle kvintin poisjättämiselle, ei vielä
+  vajaita osumia eikä tunnistusalgoritmia.
+- Testit kaikille 30 mallille ja 35 kirjoitetulle perussävelelle.
+  Ei uusia riippuvuuksia, JSONia eikä säveljoukkoanalyysia.
+
+
 ## Harmonia v0.0.4: murtoluvut ja nuottien aika (GPT, 17.12.2026)
 
 - Tarkat supistetut Murtoluku-arvot, positiivinen nimittäjä, myös negatiiviset
