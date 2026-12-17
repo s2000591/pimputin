@@ -12,3 +12,6 @@ Adaptiivinen nuotinlukuharjoitusohjelma (Python + pygame, proof of concept). Lue
 - **Työtapa:** kehittäjän ideat kirjataan [docs/tiekartta.md](docs/tiekartta.md):n muutosjonoon ja
   toteutetaan luvalla; bugit saa korjata heti. Valmis versio [docs/historia.md](docs/historia.md):hen.
 - Claude saa lisätä ideoita tiekartan muutosjonoon omasta aloitteestaan (merkitään lähteeksi Claude).
+- **Kaksi tekoälyä:** työnjako ja yhteiset toimintatavat ovat [AGENTS.md](AGENTS.md):ssä,
+  harmoniaytimen rajapinnat [docs/rajapinnat.md](docs/rajapinnat.md):ssä ja viestit toiselle
+  agentille [docs/viestit.md](docs/viestit.md):ssä (luonnoksia 17.12.2026, kehittäjä hyväksyy).

@@ -3,7 +3,7 @@
 Arvioijat saavat MIDI-tapahtumia (sävel alas / ylös) ajan kanssa millisekunteina ja kertovat,
 mikä meni oikein ja mikä väärin. Ne eivät tiedä mitään pygamesta.
 """
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 # Soinnun sävelten pitää alkaa tämän ajan sisällä toisistaan, jotta ne lasketaan samaksi soinnuksi.
 SOINTUIKKUNA_MS = 150

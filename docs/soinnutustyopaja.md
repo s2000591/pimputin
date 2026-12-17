@@ -118,9 +118,10 @@ Clauden kanta: työnjako on järkevä. Ehdotukset pelisäännöiksi (kehittäjä
 
 1. **Oma kansio tai oma repo** harmoniaytimelle (esim. `harmonia/`) omine testeineen. Kumpikaan
    ei muokkaa toisen moduuleja ilman merkintää tiekartassa.
-2. **music21 ensin arvioitava:** sointujen tunnistus, roomalaiset numerot, sävellajianalyysi ja
-   enharmoninen kirjoitusasu ovat siinä valmiina. Oma ydin on perusteltu, jos tavoitteena on
-   C++-versio tai music21 on liian raskas; muuten ohut kerros sen päälle.
+2. **Oma pieni ydin, music21 tarkistimena** (tarkennettu kehittäjän kysymyksen jälkeen: sointujen
+   tunnistus ei ole laskennallisesti raskasta; music21:n hinta on kirjaston koko ja oma laaja
+   oliomallinsa, eikä sitä voi siirtää C++:aan). Oman ytimen tuloksia verrataan testeissä
+   music21:n tuloksiin Bachin koraaleilla; music21 ei ole ajonaikainen riippuvuus.
 3. **Yhteinen sävelluokka** (kirjain, muunnos, oktaavi). Pimputtimessa on v0.3.0:sta
    `teoria.nimesta()` ja `Paikka` kirjoitusasun säilyttämiseen; Pimputin voi myöhemmin siirtyä
    käyttämään yhteistä luokkaa.
@@ -128,6 +129,10 @@ Clauden kanta: työnjako on järkevä. Ehdotukset pelisäännöiksi (kehittäjä
    ajaa ne jokaisella työnnöllä).
 5. **Repo on ainoa yhteinen muisti:** tiekartta, historia ja ohjetiedosto. Yhteinen `AGENTS.md`,
    johon `CLAUDE.md` viittaa. Kehittäjä yhdistää ja ratkaisee ristiriidat.
+
+Luonnokset: [AGENTS.md](../AGENTS.md) (toimintatavat), [rajapinnat.md](rajapinnat.md)
+(tietorakenteet ja ytimen funktiot) ja [viestit.md](viestit.md) (viestit agenttien välillä).
+GPT ei ole saanut lupaa aloittaa; rajapinnat sovitaan ensin (kehittäjä 17.12.2026).
 
 ## Avoimet kysymykset
 

@@ -366,8 +366,8 @@ def test_rytmitaso_avautuu_lohkoista():
 def test_paivakirja_ja_viikkotavoite():
     from pimputin import edistyminen
     p = edistyminen.Paivakirja()
-    ma = 1766354400.0     # maanantai 22.12.2025 klo 00:00 Suomen aikaa on eri hetki eri koneilla:
-    ma -= (edistyminen.time.localtime(ma).tm_wday) * 86400   # siirrytään saman viikon maanantaihin
+    # Maanantai 22.12.2025 klo 12 koneen omaa aikaa: testi toimii aikavyöhykkeestä riippumatta.
+    ma = edistyminen.time.mktime((2025, 12, 22, 12, 0, 0, 0, 0, -1))
     for i in range(12):
         p.kirjaa_tehtava(ma + 3600 + i * 20, "note", 1, 1)
     for i in range(12):
