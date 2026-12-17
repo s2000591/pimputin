@@ -13,6 +13,16 @@ kuvattujen tietorakenteiden ja funktioiden kautta.
 - **Sama repo:** ydin tulee kansioon `harmonia/`.
 - **Agentti saa yhdistää oman alueensa muutoksen itse**, kun testit ovat vihreät.
 - **Ensimmäinen osa:** `Savel`, `Intervalli`, `Sointu`, `tunnista_sointu` ja `sopivat_soinnut`.
+- **C++:n säännöt hyväksytty** sellaisinaan (C++20, ei Qt:ta ytimessä, yksinkertaiset rakenteet,
+  virheet palautusarvoina; ks. [AGENTS.md](../AGENTS.md)).
+- **Sävelten nimet ovat englantilaiset kaikkialla**, myös käyttöliittymässä: B ja Bb, ei H ja B
+  ("ehdottomasti englantilaisittain"). Näyttötapaa ei tehdä asetukseksi.
+- **GPT:n rajapintakatselmuksesta** (pull request #2, [viestit.md](viestit.md)) hyväksytty osa A
+  (`Savel`) ja osa C (sointusanasto) näillä lisäyksillä: sanastoon `maj7#11` ja `m11` (yhteensä
+  30 mallia); tunnistuksen tulokseen varataan alusta asti paikka vajaalle osumalle (`puuttuvat`,
+  esim. kvintti), vaikka 0.1 tunnistaa vain täydet osumat; `Intervalli`ssa ei erillistä
+  suuntakenttää; pisteiden nimi on kaikkialla `pisteet`. Osan B muut kohdat hyväksytään yksi
+  kerrallaan vastaavan pull requestin yhteydessä.
 
 ```
   koskettimet / tracker / piano roll
@@ -143,7 +153,7 @@ Tarkistimen löytö. Tutor selittää näitä, joten ne ovat koneluettavia, eiv�
 ### Analyysi
 Yhden soinnun tulkinta sävellajissa: `sointu`, `savellaji`, `aste` (`"V7/V"`, `"bVI"`, `"iv"`),
 `funktio` (`"toonika"`, `"subdominantti"`, `"dominantti"`, `"välidominantti"`, `"lainasointu"`,
-`"kromaattinen"`, `"ei funktiota"`), `varmuus` (0–1) ja `perustelut`. Funktiot palauttavat aina
+`"kromaattinen"`, `"ei funktiota"`), `pisteet` (suhteellinen sijoitus, ei todennäköisyys) ja `perustelut`. Funktiot palauttavat aina
 **listan vaihtoehtoja** varmimmasta alkaen.
 
 `funktio` on valinnainen kerros: ei-funktionaalisessa harmoniassa se on `"ei funktiota"`, ja
@@ -182,7 +192,7 @@ Nämä ovat samalla tutorin työkalut: jokainen ottaa ja palauttaa JSON:ksi muut
 | Funktio | Syöte | Tulos |
 |---|---|---|
 | `tunnista_sointu(savelet)` | sävelet (kirjoitettuina) | lista `Sointu`-vaihtoehtoja |
-| `arvioi_savellaji(nuotit)` | melodia tai satsi | lista `(Savellaji, varmuus)` |
+| `arvioi_savellaji(nuotit)` | melodia tai satsi | lista `(Savellaji, pisteet)` |
 | `analysoi(soinnutus)` | `Soinnutus` | jokaiselle soinnulle lista `Analyysi`-vaihtoehtoja |
 | `tarkista(soinnutus, tyyli)` | `Soinnutus`, jossa `aanet` | lista `Havainto` |
 | `sopivat_soinnut(melodia, savellaji, alku, kesto, tyyli, rajoitteet)` | melodian kohta | lista `Sointu` + mitä melodian sävel on soinnussa (pohja, terssi, kvintti, lisäsävel, hajasävel) + `perustelut` |
@@ -223,8 +233,5 @@ analyysien perusteltavuus (`Perustelu`) ja music21 vertailukohtana eikä oikeana
 
 ## Avoimet päätökset (kehittäjälle)
 
-1. **Sävelten nimet käyttöliittymässä:** englantilaiset (B, Bb) kuten Pimputtimessa vai
-   suomalaiset (H, B)? Ytimessä ja JSON:ssa käytetään englantilaisia; näyttömuoto on
-   käyttöliittymän asia ja voidaan tehdä valittavaksi.
-2. **Pimputtimen C++-siirto:** kun se tehdään, Pimputin voi käyttää ytimen `Savel`-rakennetta
+1. **Pimputtimen C++-siirto:** kun se tehdään, Pimputin voi käyttää ytimen `Savel`-rakennetta
    suoraan. Siihen asti Pimputin (Python) ja ydin (C++) eivät jaa koodia.
