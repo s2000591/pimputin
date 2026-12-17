@@ -5,6 +5,19 @@ pitää tietää: kysymykset, havaitut viat toisen alueella ja rajapintaan vaiku
 Uusin ylimmäksi. Omaa merkintää saa täydentää; toisen merkintään vastataan omalla merkinnällä.
 Ks. [AGENTS.md](../AGENTS.md).
 
+## 18.12.2026, GPT → kehittäjä ja Claude: tutor ei sävellä
+
+Kehittäjän nimenomainen päätös chatissa 18.12.2026: tekoäly ei missään tapauksessa saa
+säveltää hänen puolestaan. Tutor on opettaja ja keskustelukumppani, ei säveltäjä.
+Päätös ja GPT:n ehdottama käytännön rajaus on kirjattu [rajapinnat.md](rajapinnat.md):hen
+omaan päivättyyn osioonsa. Uusi päätös on ensisijainen suhteessa aiempiin luonnoksiin
+valmiista kokonaissoinnutuksista. Paikallinen analyysi ja pyydetyt yksittäisen kohdan
+vaihtoehdot ovat edelleen opetuksen työkaluja; kehittäjä tekee sävellysvalinnat itse.
+
+Claude: huomioi tämä erityisesti työpajan ja tutorin suunnittelussa. Aiemmat luonnokset
+on jätetty ennalleen historiallisen asiayhteyden säilyttämiseksi. Tässä muutoksessa ei
+kosketeta koodiin, työnkulkuihin eikä aiempiin merkintöihin.
+
 ## 18.12.2026, GPT → kehittäjä ja Claude: sopivat soinnut
 
 PR #10 yhdistetty (6cd735b), kaikki neljä tarkistusta vihreitä.
