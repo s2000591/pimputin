@@ -1,0 +1,65 @@
+name: Tyopaja
+
+# Soinnutustyöpajan (tyopaja/) Windows-käännös, testit ja paketti. Ajetaan, kun työpaja tai sen
+# käyttämä harmoniaydin muuttuu, ja käsin (Actions → Tyopaja → Run workflow).
+# Valmiin version haku: tyopaja/scripts/hae-tyopaja.ps1
+on:
+  push:
+    branches: [main]
+    paths: ['tyopaja/**', 'harmonia/**', '.github/workflows/tyopaja.yml']
+  pull_request:
+    paths: ['tyopaja/**', 'harmonia/**', '.github/workflows/tyopaja.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tyopaja-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: tyopaja (Windows-MSVC)
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          arch: win64_msvc2022_64
+          modules: qtmultimedia
+          cache: true
+      - name: Configure
+        run: cmake -S tyopaja -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --config Release --parallel --target Tyopaja paja_testit
+      - name: Test
+        env:
+          QT_QPA_PLATFORM: offscreen
+        shell: pwsh
+        # Qt Test ei tulosta suoraan Actionsin lokiin Windowsilla: tulos tiedostoon ja näkyviin.
+        run: |
+          build/Release/paja_testit.exe -o testit.txt,txt
+          $k = $LASTEXITCODE
+          Get-Content testit.txt
+          if ($k -ne 0) { exit 1 }
+      - name: Check scripts
+        shell: pwsh
+        run: |
+          $virheet = $false
+          foreach ($f in Get-ChildItem tyopaja/scripts -Filter *.ps1) {
+            $e = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$null, [ref]$e) | Out-Null
+            if ($e) { $e | ForEach-Object { Write-Host "$($f.Name): $_" }; $virheet = $true }
+          }
+          if ($virheet) { exit 1 }
+      - name: Package
+        shell: pwsh
+        run: tyopaja/scripts/paketoi.ps1 -Exe build/Release/Tyopaja.exe -Kohde dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tyopaja-Windows
+          path: dist/
+          retention-days: 14

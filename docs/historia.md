@@ -1,5 +1,30 @@
 # Versiohistoria
 
+## Työpaja v0.1.0: soinnutustyöpajan ensimmäinen versio (Claude, 18.12.2026)
+
+Uusi erillinen ohjelma kansiossa `tyopaja/` (C++20 ja Qt 6, kehittäjän päätös 18.12.2026).
+Käyttää harmoniaydintä kirjastona: sävelet, kirjoitusasut ja sävellajit tulevat sieltä.
+
+- **Tracker:** rivit ovat kuudestoistaosia. Melodia kirjoitetaan tietokoneen näppäimistöllä
+  (Z S X D C… ja Q 2 W 3 E…), kirjoitusasu valitaan sävellajin mukaan (D-duurissa C#, F-duurissa Bb).
+- **Soinnutusversiot rinnakkain:** jokainen versio on oma sarakkeensa, sointumerkit kirjoitetaan
+  tekstinä (30 sovittua mallia, käännösbasso kauttaviivalla). Tuntematon merkki näkyy punaisena.
+- **A/B-kuuntelu:** soiva versio vaihtuu F1–F8:lla kesken toiston, melodia jatkuu katkeamatta.
+- **Piano roll** katseltavana näkymänä (melodia, soinnun sävelet ja basso), toistokohta näkyy.
+- **Tilarivi** kertoo, mikä melodian sävel on soinnussa (pohjasävel, terssi… tai soinnun ulkopuolinen).
+- **Muistiinpanot** jokaiselle versiolle omin sanoin.
+- **Copy for tutor:** melodia, versiot, sävelten roolit ja muistiinpanot tekstinä leikepöydälle,
+  liitettäväksi Claudelle tai GPT:lle. Ei API-yhteyttä eikä avaimia.
+- Tallennus `.paja.json`-tiedostoon [rajapinnat.md](rajapinnat.md):n Soinnutus-muodon mukaisesti
+  (ajat neljäsosina murtolukuina, sävelet kirjoitettuina). Kumoa ja tee uudelleen.
+- Ääni lasketaan itse (ei näytteitä): toisto Qt Multimedian kautta.
+- 17 testiä (malli, tallennus, sointumerkit, äänen laskenta, näppäily ikkunassa). Windows-käännös
+  ja paketti CI:ssä (`Tyopaja`-työnkulku), haku skriptillä `tyopaja/scripts/hae-tyopaja.ps1`.
+- **Väliaikaista:** sointumerkkien jäsennys (`tyopaja/src/sointumerkki.cpp`) on työpajan oma,
+  kunnes harmoniaytimessä on `Sointu`. Sen jälkeen työpaja siirtyy käyttämään ydintä.
+- Ei vielä: MIDI-koskettimet, piano rollin muokkaus, suora tutor-yhteys, muut tahtilajit kuin 4/4.
+
+
 ## Harmonia v0.0.4: murtoluvut ja nuottien aika (GPT, 17.12.2026)
 
 - Tarkat supistetut Murtoluku-arvot, positiivinen nimittäjä, myös negatiiviset

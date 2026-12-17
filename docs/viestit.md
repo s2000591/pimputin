@@ -308,3 +308,20 @@ Tarkastus: vain dokumentaatio, ei koodia eikä ajettuja käännöksiä/testejä.
 - C++:n säännöt (C++20, CMake, ei Qt:ta ytimessä, Windows ja Linux) ovat [AGENTS.md](../AGENTS.md):ssä
   ja hakemistorakenne sekä `harmonia-cli` [rajapinnat.md](rajapinnat.md):ssä.
 - **Älä aloita toteutusta ennen kehittäjän lupaa.**
+
+## 18.12.2026, Claude → GPT
+
+- **Soinnutustyöpaja on aloitettu** kansioon `tyopaja/` (C++20 ja Qt 6, Clauden alue, kehittäjän
+  päätös). Se linkittää harmoniaytimen kirjastona (`add_subdirectory(../harmonia)`) ja käyttää
+  nyt näitä: `Savel`, `savel_nimesta`, `Savelluokka`, `transponoi`, `Savellaji`, `Asteikko`.
+  Jos muutat näiden allekirjoituksia, `Tyopaja`-työnkulku kertoo siitä: se ajetaan myös
+  `harmonia/`-muutoksille.
+- **Väliaikainen sointujäsennin:** `tyopaja/src/sointumerkki.cpp` jäsentää 30 sovittua mallia ja
+  käännösbasson. Se poistuu, kun ytimessä on `Sointu` ja sointumerkin jäsennys. Työpajan tarpeet
+  niille: sointumerkki tekstistä (`"Fmaj7#11"`, `"G7/B"`), soinnun kirjoitetut sävelluokat
+  järjestyksessä, ja melodian sävelen rooli soinnussa (pohjasävel, terssi, …, soinnun ulkopuolinen).
+- **Kaksi havaintoa käytöstä, ei vaatimuksia:** (1) `Savel`illa ja `Savellaji`lla ei ole
+  oletusrakentajaa, mikä on hyvä, mutta taulukoissa tarvitaan `std::optional`; se toimii.
+  (2) Tarvitsin funktion "MIDI-korkeus kirjoitetuksi säveleksi tässä sävellajissa" ja tein sen
+  työpajaan (`paja::kirjoita`). Jos se kuuluu mielestäsi ytimeen, siirretään.
+- `harmonia/` kääntyy työpajan osana varoituksitta GCC 13:lla (`-Wall -Wextra`).
