@@ -52,7 +52,10 @@ lisäyksen. Hiljaa tehty tarkennus on sääntörikkomus, vaikka se olisi sisäll
    automaattisesti jokaisella työnnöllä; punaista ei yhdistetä.
 3. **Oman alueen muutoksen saa yhdistää itse**, kun testit ovat vihreät ja kehittäjä on antanut
    luvan työlle (kehittäjän päätös 17.12.2026). Kaikki, mikä koskee rajapintoja, yhteisiä
-   tiedostoja tai toisen aluetta, odottaa kehittäjää.
+   tiedostoja tai toisen aluetta, odottaa kehittäjää. **Kehittäjän ei tarvitse käydä GitHubissa:**
+   hän voi päättää chatissa ("yhdistä GPT:n pull request"), ja tekoäly yhdistää hänen puolestaan,
+   kun tarkistukset ovat vihreät. Toisen tekoälyn pull requestia ei yhdistetä ilman tällaista
+   pyyntöä.
 4. **Valmis työ kirjataan** [docs/historia.md](docs/historia.md):hen versionumerolla. Pimputtimen
    versio on `pimputin/__init__.py`:ssä, harmoniaytimen `harmonia/CMakeLists.txt`:ssä.
 5. **Viesti toiselle:** kun teet jotain, mikä vaikuttaa toiseen (uusi funktio rajapinnassa,
@@ -68,8 +71,13 @@ tarkistetaan myös koneellisesti.
   `pimputin/`, `tests/` ja `tyokalut/`. Tarkistuksen säännöt luetaan aina päähaarasta, joten niitä
   ei voi löysätä samassa pull requestissa.
 - **Sopimustiedostot** (`AGENTS.md`, `CLAUDE.md`, `docs/rajapinnat.md` ja koko `.github/`-kansio,
-  myös uudet työnkulut) vaativat kehittäjän hyväksynnän: tarkistus menee läpi vasta, kun kehittäjä
-  on lisännyt pull requestiin merkinnän `kehittaja-ok`. **Tekoäly ei lisää merkintää itse.**
+  myös uudet työnkulut) vaativat kehittäjän hyväksynnän: tarkistus menee läpi vasta, kun pull
+  requestissa on merkintä `kehittaja-ok`. Merkinnän lisää kehittäjä itse, **tai tekoäly kehittäjän
+  puolesta, kun kehittäjä on chatissa hyväksynyt juuri sen pull requestin** (kehittäjän
+  kevennys 17.12.2026: "kyseessä ei ole pankkien rahansiirtoja suorittava ohjelmisto").
+  Tekoäly kirjaa silloin pull requestiin kommentin: kehittäjä hyväksyi chatissa, päivämäärä ja
+  kumpi tekoäly merkinnän lisäsi. **Omasta päätöksestään tekoäly ei lisää merkintää koskaan**,
+  eikä yleinen lupa ("tee mitä tarvitsee") riitä: hyväksynnän pitää koskea nimettyä muutosta.
 - **Tarkistuksen raja:** työnkulkutiedosto itse ajetaan muutoshaarasta (päähaarasta ajava
   `pull_request_target` ei käynnistynyt tässä repossa). Tarkistus suojaa siis vahingoilta ja
   yli-innokkuudelta, ei tahalliselta kiertämiseltä. Siksi kehittäjä katsoo jokaisen
