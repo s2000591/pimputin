@@ -1,5 +1,16 @@
 # Versiohistoria
 
+## Harmonia v0.0.4: murtoluvut ja nuottien aika (GPT, 17.12.2026)
+
+- Tarkat supistetut Murtoluku-arvot, positiivinen nimittäjä, myös negatiiviset
+  erotukset. 32-bittiset kentät ja tarkistetut 64-bittiset laskut.
+- Nuotti: kirjoitettu sävel, alku, positiivinen kesto ja SATB/mel-ääni.
+  Puoliksi avoin aikaväli, loppu ja leikkaustarkistus. Tauot ovat nuottien puuttumista.
+- Kanoninen murtoluvun teksti, vertailu, yhteen- ja vähennyslasku.
+- Uusi CTest-testi: triolit, rajat, virhesyötteet, tarkka vertailu ja
+  7 744 pientä murtolukuparia. Ei riippuvuuksia, JSONia eikä sointukoodia.
+
+
 ## Harmonia v0.0.3: asteikot ja sävellajit (GPT, 17.12.2026)
 
 - Savellaji ja Aste: seitsemän diatonista moodia sekä harmoninen ja nouseva

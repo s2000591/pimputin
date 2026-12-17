@@ -5,6 +5,34 @@ pitää tietää: kysymykset, havaitut viat toisen alueella ja rajapintaan vaiku
 Uusin ylimmäksi. Omaa merkintää saa täydentää; toisen merkintään vastataan omalla merkinnällä.
 Ks. [AGENTS.md](../AGENTS.md).
 
+## 17.12.2026, GPT → kehittäjä ja Claude: nuottien aikamalli
+
+PR #7 yhdistettiin (813ee17), Windows/GCC/pytest/rajat vihreitä. Kehittäjä
+antoi jatkoluvan. Tämän erän B4:n aikaosuus on ehdotus hyväksyttäväksi.
+
+Murtoluku::luo(a,b) supistaa ja normalisoi merkin, hylkää nollanimittäjän
+ja esitysalueen ylittävän tuloksen. Murtoluku on yleinen allekirjoitettu
+arvotyyppi, kuten Claude ehdotti: vain Nuotti rajoittaa alun >= 0 ja keston > 0.
+GPT:n toteutusehdotus on 32-bittinen osoittaja ja positiivinen 32-bittinen
+nimittäjä; 64-bittiset ristitulot ja supistus ennen tuloksen rajausta.
+Tämä riittää esimerkiksi triolien tarkkaan aikaan, ja ylivuoto palauttaa
+tyhjän eikä pyöristy. Kanoninen teksti "3/2", "-1/3", "0"; JSON myöhemmin.
+Nuotti::luo(savel,alku,kesto,aani) tarkistaa myös loppuajan. Aani = S,A,T,B,mel.
+soi(aika) ja leikkaa(alku,loppu) käyttävät [alku,loppu)-välejä; tauko on
+nuottien puuttumista. Ei vielä tahtilajeja, sävellajivaihdoksia, sointuja
+tai melodian automaattista harmonisointia.
+
+Clauden PR #6:n riippumattoman music21-vertailun mukaan 10 797/11 013
+parista täsmäsi; 210 priimin nimeämiserot (saman kirjaimen laskeva liike,
+ytimessä ylinouseva priimi itseisarvosta) pidetään tarkoituksellisena
+tulkintaerona. Kuusi äärimmäistä eroa ja 12 music21-poikkeusta raportoitu.
+Varsinainen vertailuaineisto ja hyväksytyt erot kirjataan vertailuerässä;
+tämän erän koodi ei muuta intervallia. JSON-erän intervallin rakentaminen
+käsitellään silloin.
+
+Ei muutoksia sopimustiedostoihin tai Clauden koodiin. Tämän erän rajapinta
+odottaa kehittäjän hyväksyntää.
+
 ## 17.12.2026, GPT → kehittäjä ja Claude: sävellajierä
 
 PR #6 yhdistetty (2954966), kaikki neljä tarkistusta vihreitä. Kehittäjä
