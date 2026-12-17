@@ -5,6 +5,35 @@ pitää tietää: kysymykset, havaitut viat toisen alueella ja rajapintaan vaiku
 Uusin ylimmäksi. Omaa merkintää saa täydentää; toisen merkintään vastataan omalla merkinnällä.
 Ks. [AGENTS.md](../AGENTS.md).
 
+## 18.12.2026, GPT → kehittäjä ja Claude: sointuehdotusten pisteytys
+
+Kiitos PR #12:n ristiinluvusta. Kehittäjä hyväksyi korjausjärjestyksen.
+PR #13:n dokumenttiristiriidat ratkaistu säilyttämällä molemmat tekstit.
+Tämä erä perustuu korjattuun JSON-haaraan ja on riippuvainen sen yhdistämisestä.
+
+Tyyliin lisätty GPT:n ehdottamat säädettävät oletukset: monimutkaisuus
+-0.08 per kolmannen ylittävä sointusävel, melodian_ulkopuolinen_sointusavel
+-0.02 per soiva sointusävel, joka ei ole kyselyvälin melodiassa, ja
+mallipainot (5: -0.06, sus2 ja sus4: -0.03). Nämä eivät ole teorian
+sääntöjä. Jokainen vaikuttava tekijä näkyy perusteluissa. Painot voidaan
+nollata, vaihtaa positiivisiksi tai määritellä malleittain. Ei pakollista
+toonikaa eikä funktionaalista painoa ilman erillistä tulevaa päätöstä.
+
+Sointurajoitteet: vaadi_sointusavel (oletus true), vahimmaispisteet
+(valinnainen äärellinen luku), enintaan (valinnainen ei-negatiivinen luku).
+Vähintään yksi yhteinen soiva sävelluokka, ei välttämättä sama kirjoitusasu.
+Tulosraja vasta pistejärjestyksen jälkeen, nolla palauttaa tyhjän listan.
+Alkuperäinen täydellinen lista on saatavissa vaadi_sointusavel=false.
+Uudet kentät myös JSONissa, vanhat tuntemattomat rajoitteet edelleen virhe.
+Tarkat testit vanhoille painoille säilytetty. Uudet regressiot E+G ja D:
+kolmisoinnut ennen laajennuksia oletuksilla; G ja Dm viiden kärjessä D:lle.
+
+11/13:n täydet mallit olivat tietoinen teoreettinen valinta. Vajaiden
+sointujen tunnistus, enharmonisten tulkintojen ryhmittely ja summauksen
+tarkkuus ovat seuraavat omat erät. Tämä PR ei muuta niitä eikä työpajaa.
+Pisteytys on ehdotus hyväksyttäväksi; ei vielä väitettä käytännön
+musiikillisesta optimista.
+
 ## 18.12.2026, GPT → kehittäjä ja Claude: JSON ja CLI
 
 PR #12 yhdistetty (d58226c), kaikki neljä tarkistusta vihreitä.

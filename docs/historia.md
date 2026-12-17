@@ -1,5 +1,17 @@
 # Versiohistoria
 
+## Harmonia v0.0.9: sointuehdotusten pisteytys (GPT, 18.12.2026)
+
+- Clauden ristiinluvun perusteella kolme säädettävää tekijää: monimutkaisuus,
+  melodian ulkopuoliset sointusävelet ja mallikohtaiset painot.
+- Oletuksena vähintään yksi yhteinen soiva sävelluokka. Valinnainen
+  vähimmäispisteraja ja tulosmäärän raja järjestyksen jälkeen.
+- JSON-sovitin tukee uusia kenttiä; aiempi laskenta voidaan palauttaa
+  nollapainoilla ja poistamalla suodatus.
+- Vanhojen laskutestien odotukset säilyvät eksplisiittisillä vanhoilla
+  painoilla. Uudet regressiot Clauden E–G- ja D-esimerkeille.
+- Vajaat soinnut, enharmoninen ryhmittely ja liukulukusumma erikseen.
+
 ## Harmonia v0.0.8: JSON ja komentorivityökalu (GPT, 18.12.2026)
 
 - Erillinen harmonia_json ja harmonia-cli. Skeema 1, rakenteiset virheet,

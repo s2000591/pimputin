@@ -44,7 +44,11 @@ int main() {
         n("D4",m(0),m(1)), n("E4",m(1),m(2)), n("G4",m(3),m(1)),
         n("F#4",m(4),m(1))
     };
+    // Vanhojen laskutestien painot säilytetään eksplisiittisesti.
     Tyyli tyyli;
+    tyyli.monimutkaisuus=0;
+    tyyli.melodian_ulkopuolinen_sointusavel=0;
+    tyyli.mallipainot.clear();
     tyyli.sallitut_mallit=std::vector<M>{M::duuri,M::molli,M::maj7sharp11};
     const auto tulos=sopivat_soinnut(melodia,duur,m(1),m(3),tyyli);
     tarkista(tulos.virhe==V::ei_virhetta && !tulos.ehdotukset.empty(),"kelvollinen kysely");
@@ -100,7 +104,9 @@ int main() {
     const auto* uusi=etsi(toinen_tulos,"C");
     tarkista(uusi && uusi->pisteet==2.0,"tyyli on dataa");
     Tyyli kaikki;
-    const auto laaja=sopivat_soinnut(melodia,duur,m(1),m(3),kaikki);
+    Sointurajoitteet ei_suodatusta;
+    ei_suodatusta.vaadi_sointusavel=false;
+    const auto laaja=sopivat_soinnut(melodia,duur,m(1),m(3),kaikki,ei_suodatusta);
     std::size_t odotettu=0;
     for (char kirjain : std::string_view("CDEFGAB"))
         for (int etumerkki=-2;etumerkki<=2;++etumerkki)
@@ -116,7 +122,7 @@ int main() {
         tarkista(summa==ehdotus.pisteet,"pisteet selitetty");
         tarkista(ehdotus.roolit.size()==2,"kaikki leikkaavat nuotit");
     }
-    tarkista(laaja.ehdotukset==sopivat_soinnut(melodia,duur,m(1),m(3),kaikki).ehdotukset,"determinismi");
+    tarkista(laaja.ehdotukset==sopivat_soinnut(melodia,duur,m(1),m(3),kaikki,ei_suodatusta).ehdotukset,"determinismi");
     tarkista(sopivat_soinnut(melodia,duur,m(5),m(1),kaikki).ehdotukset.empty(),"tauko");
     tarkista(sopivat_soinnut(melodia,duur,m(-1),m(1),kaikki).virhe==V::virheellinen_aika,"negatiivinen alku");
     tarkista(sopivat_soinnut(melodia,duur,m(0),m(0),kaikki).virhe==V::virheellinen_aika,"nollakesto");
@@ -139,6 +145,55 @@ int main() {
     tarkista(overflow.virhe==V::ei_virhetta && overflow.ehdotukset.empty(),"erilliset aikavälit");
     tarkista(sopivat_soinnut(vaikea,duur,m(0),m(1,49999),tyyli).virhe==
         V::aikapeitto_ei_mahdu,"leikkauksen nimittäjä ei mahdu");
+
+    // Clauden ristiinluvun toistettavat tapaukset, uudet oletuspainot.
+    const std::vector<Nuotti> eg{n("E4",m(0),m(1)),n("G4",m(1),m(1))};
+    const Tyyli oletus;
+    const auto eg_tulos=sopivat_soinnut(eg,duur,m(0),m(2),oletus);
+    const auto* c_eg=etsi(eg_tulos,"C");
+    const auto* em_eg=etsi(eg_tulos,"Em");
+    const auto* cmaj7_eg=etsi(eg_tulos,"Cmaj7");
+    const auto* g13_eg=etsi(eg_tulos,"G13");
+    tarkista(c_eg && em_eg && cmaj7_eg && g13_eg &&
+        c_eg->pisteet>cmaj7_eg->pisteet && em_eg->pisteet>cmaj7_eg->pisteet &&
+        c_eg->pisteet>g13_eg->pisteet,"kolmisoinnut eivät huku laajennuksiin");
+    tarkista(eg_tulos.ehdotukset.size()<odotettu,"oletuksena osumattomat pois");
+    for (const auto& ehdotus : eg_tulos.ehdotukset) {
+        bool osuma=false;
+        for (const auto& rooli : ehdotus.roolit) if (rooli.sointuaste) osuma=true;
+        tarkista(osuma,"vähintään yksi soiva yhteinen sävel");
+    }
+    const std::vector<Nuotti> d_melodia{n("D5",m(0),m(1))};
+    Sointurajoitteet viisi;
+    viisi.enintaan=5;
+    const auto d_tulos=sopivat_soinnut(d_melodia,duur,m(0),m(1),oletus,viisi);
+    tarkista(d_tulos.ehdotukset.size()==5 && etsi(d_tulos,"G") &&
+        etsi(d_tulos,"Dm"),"D-melodian viiden kärjessä G ja Dm");
+    const auto d_kaikki=sopivat_soinnut(d_melodia,duur,m(0),m(1),oletus);
+    for (std::size_t i=0;i<d_tulos.ehdotukset.size() && i<d_kaikki.ehdotukset.size();++i)
+        tarkista(d_tulos.ehdotukset[i]==d_kaikki.ehdotukset[i],"katkaisu järjestyksen jälkeen");
+    viisi.enintaan=0;
+    tarkista(sopivat_soinnut(d_melodia,duur,m(0),m(1),oletus,viisi).ehdotukset.empty(),"nollatulosta");
+    viisi.enintaan=std::nullopt;
+    viisi.vahimmaispisteet=10;
+    tarkista(sopivat_soinnut(d_melodia,duur,m(0),m(1),oletus,viisi).ehdotukset.empty(),"pisteraja");
+    viisi.vahimmaispisteet=std::numeric_limits<double>::infinity();
+    tarkista(sopivat_soinnut(d_melodia,duur,m(0),m(1),oletus,viisi).virhe==
+        V::virheelliset_rajoitteet,"virheellinen pisteraja");
+    Tyyli kokeellinen=oletus;
+    kokeellinen.monimutkaisuus=0.2;
+    kokeellinen.melodian_ulkopuolinen_sointusavel=0;
+    kokeellinen.mallipainot.clear();
+    const auto laajat=sopivat_soinnut(eg,duur,m(0),m(2),kokeellinen);
+    const auto* laaja_g=etsi(laajat,"G13");
+    const auto* laaja_c=etsi(laajat,"C");
+    tarkista(laaja_g && laaja_c && laaja_g->pisteet>laaja_c->pisteet,"laajoja sointuja saa suosia");
+    kokeellinen.mallipainot[M::duuri]=3;
+    const auto mallipaino=sopivat_soinnut(eg,duur,m(0),m(2),kokeellinen);
+    const auto* painotettu_c=etsi(mallipaino,"C");
+    tarkista(painotettu_c && painotettu_c->pisteet==4,"mallipaino vaikuttaa");
+    kokeellinen.mallipainot[static_cast<M>(999)]=1;
+    tarkista(sopivat_soinnut(eg,duur,m(0),m(2),kokeellinen).virhe==V::virheellinen_tyyli,"tuntematon painotettu malli");
 
     if (virheita) std::cerr << virheita << " virhettä\n";
     return virheita ? 1 : 0;
