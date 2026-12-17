@@ -9,6 +9,13 @@ muuta tätä tiedostoa ilman kehittäjän lupaa.** Projektin omat säännöt ova
 Repoa kehittää kaksi tekoälyä, jotka eivät näe toistensa keskusteluja. **Repo on ainoa yhteinen
 muisti.** Kaikki, minkä toisen pitää tietää, on kirjoitettava tänne.
 
+## Sääntöjen tulkinta
+
+Agentti saa täydentää kehittäjän antamaa sääntöä omalla tulkinnallaan tai tarkennuksellaan, kun
+se kirjaa säännön tähän tiedostoon, **kunhan se kertoo lisäyksestä selvästi**: mikä osa on
+kehittäjän sanomaa ja mikä agentin omaa (kehittäjän sääntö 17.12.2026). Kehittäjä voi poistaa
+lisäyksen. Hiljaa tehty tarkennus on sääntörikkomus, vaikka se olisi sisällöltään hyvä.
+
 ## Kuka omistaa mitä
 
 | Alue | Omistaja | Sisältö |
