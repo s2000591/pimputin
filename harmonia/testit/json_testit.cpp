@@ -1,0 +1,77 @@
+#include "harmonia/json.h"
+
+#include <iostream>
+
+namespace {
+int virheita=0;
+void tarkista(bool ehto,std::string_view viesti) {
+    if (!ehto) { ++virheita; std::cerr << viesti << '\n'; }
+}
+}
+int main() {
+    using namespace harmonia;
+    const auto c=savel_nimesta("B#3");
+    tarkista(c && savel_jsonista(jsoniksi(*c))==c,"sävelkierros");
+    tarkista(!savel_jsonista(60) && !savel_jsonista("H4"),"ei MIDI-arvausta");
+    const auto p=savelluokka_jsonista("Bbb");
+    tarkista(p && savelluokka_jsonista(jsoniksi(*p))==p,"sävelluokka");
+    tarkista(!savelluokka_jsonista("C4") && !savelluokka_jsonista("C#b"),"luokan virheet");
+    const auto aika=Murtoluku::luo(1,3);
+    tarkista(aika && murtoluku_jsonista(jsoniksi(*aika))==aika,"trioli");
+    tarkista(!murtoluku_jsonista(0.5) && !murtoluku_jsonista("2/4"),"kanoninen aika");
+    const auto nuotti=nuotti_jsonista(Json::parse(R"({"savel":"Eb5","alku":"1/3","kesto":"2/3","aani":"S"})"));
+    tarkista(nuotti && nuotti_jsonista(jsoniksi(*nuotti))==nuotti,"nuottikierros");
+    tarkista(!nuotti_jsonista(Json::parse(R"({"savel":"C4","alku":"0","kesto":"0","aani":"S"})")),"nollakesto");
+    tarkista(!nuotti_jsonista(Json::parse(R"({"savel":"C4","alku":"0","kesto":"1","foo":"S"})")),"väärä kenttä");
+    const auto sl=savellaji_jsonista(Json::parse(R"({"perus":"B","asteikko":"lokrinen"})"));
+    tarkista(sl && savellaji_jsonista(jsoniksi(*sl))==sl,"moodikierros");
+    for (const auto& m:sointumallit()) {
+        const auto s=Sointu::luo(*Savelluokka::luo('C',0),m.malli,*Savelluokka::luo('G',0));
+        tarkista(s && sointu_jsonista(jsoniksi(*s))==s,"kaikki 30 sointumallia");
+        if (s) {
+            auto j=jsoniksi(*s);
+            j["merkki"]="väärä";
+            tarkista(!sointu_jsonista(j),"ristiriitainen johdettu kenttä");
+        }
+    }
+    const auto tyyli=tyyli_jsonista(Json::parse(R"({"sallitut_mallit":["m","maj7#11"],"sointusavel":2})"));
+    tarkista(tyyli && tyyli->sointusavel==2 && tyyli->sallitut_mallit &&
+        tyyli->sallitut_mallit->size()==2,"tyyli");
+    if (tyyli) {
+        const auto t=tyyli_jsonista(jsoniksi(*tyyli));
+        tarkista(t && jsoniksi(*t)==jsoniksi(*tyyli),"tyylikierros");
+    }
+    const auto raj=rajoitteet_jsonista(Json::parse(R"({"perus":"Db","vain_diatoniset":true})"));
+    tarkista(raj && rajoitteet_jsonista(jsoniksi(*raj)).has_value(),"rajoitteet");
+    tarkista(!rajoitteet_jsonista(Json::parse(R"({"basso":"laskeva"})")),"tuntematon rajoite");
+
+    const auto duuri=aja_json("tunnista_sointu",R"({"schema":1,"savelet":["C4","E4","G4"]})");
+    tarkista(duuri["ok"]==true && duuri["tulos"][0]["sointu"]["merkki"]=="C","tunnistus");
+    tarkista(duuri["tulos"][0]["puuttuvat"].empty(),"täysi osuma");
+    const auto klusteri=aja_json("analysoi_saveljoukko",R"({"schema":1,"savelet":["C4","Db4","D4"]})");
+    tarkista(klusteri["ok"]==true && klusteri["tulos"]["intervalliluokat"]==Json::array({2,1,0,0,0,0}),"klusteri");
+    const auto tyhja=aja_json("tunnista_sointu",R"({"schema":1,"savelet":[]})");
+    tarkista(tyhja["ok"]==true && tyhja["tulos"].empty(),"tyhjä onnistunut");
+    const auto intervalli=aja_json("intervalli",R"({"schema":1,"alku":"C4","loppu":"Gb4"})");
+    tarkista(intervalli["ok"]==true && intervalli["tulos"]["asteet"]==5 &&
+        intervalli["tulos"]["puolisavelet"]==6,"intervalli");
+    tarkista(aja_json("transponoi",R"({"schema":1,"savel":"C4","askelero":3,"puolisavelet":6})")["tulos"]=="F#4","transponointi");
+    tarkista(aja_json("sanasto",R"({"schema":1})")["tulos"].size()==30,"sanasto");
+    const auto ehd=aja_json("sopivat_soinnut",R"({"schema":1,"melodia":[{"savel":"E4","alku":"0","kesto":"1","aani":"mel"}],"alku":"0","kesto":"1","tyyli":{"sallitut_mallit":["duuri"]},"rajoitteet":{"perus":"C"}})");
+    tarkista(ehd["ok"]==true && ehd["tulos"].size()==1 &&
+        ehd["tulos"][0]["roolit"][0]["rooli"]=="terssi","ehdotus");
+    for (const auto* syote:{"{","[]","{}","{\"schema\":2,\"savelet\":[]}",
+        "{\"schema\":1.0,\"savelet\":[]}","{\"schema\":1,\"savelet\":[60]}",
+        "{\"schema\":1,\"savelet\":[],\"ylimaarainen\":true}",
+        "{\"schema\":1,\"schema\":1,\"savelet\":[]}"}) {
+        const auto v=aja_json("tunnista_sointu",syote);
+        tarkista(v["ok"]==false && v.contains("virhe") && !v.contains("tulos"),"virhevastaus");
+    }
+    tarkista(aja_json("tuntematon",R"({"schema":1})")["ok"]==false,"tuntematon komento");
+    tarkista(aja_json("transponoi",R"({"schema":1,"savel":"C4","askelero":18446744073709551615,"puolisavelet":6})")["ok"]==false,"kokonaislukuraja");
+    tarkista(aja_json("sopivat_soinnut",R"({"schema":1,"melodia":[],"alku":"0","kesto":"1","rajoitteet":{"basso":"laskeva"}})")["ok"]==false,"ei ohiteta rajoitetta");
+    tarkista(aja_json("sopivat_soinnut",R"({"schema":1,"melodia":[],"alku":"0","kesto":"1","rajoitteet":{"vain_diatoniset":true}})")["virhe"]["koodi"]=="savellaji_puuttuu","ytimen virhe");
+    tarkista(aja_json("sanasto",std::string(1024u*1024u+1u,' '))["ok"]==false,"kokoraja");
+    tarkista(aja_json("sanasto",std::string(70,'[')+std::string(70,']'))["ok"]==false,"syvyysraja");
+    return virheita ? 1 : 0;
+}
