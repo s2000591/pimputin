@@ -11,6 +11,10 @@ Ks. [suunnitelma.md](suunnitelma.md), Versio 1.
 5. Tilat: Note, Melody, Rhythm; soinnut valinnaisena
 6. Tallennus ja heikoimmat asiat -näkymä
 
+## Valmis
+
+- v0.1.0 (17.12.2026): versio 1:n kaikki kohdat, ks. [historia.md](historia.md).
+
 ## Muutosjono (uudet ideat)
 
 Ideat kirjataan tänne ja toteutetaan luvalla.

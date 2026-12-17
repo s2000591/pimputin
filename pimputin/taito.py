@@ -174,11 +174,12 @@ def _alue_hallussa(t: Taito, avaimet: list, vaadi_aika: bool = True) -> bool:
     if not avaimet:
         return False
     asiat = [t.asiat.get(k) for k in avaimet]
-    nahdyt = [a for a in asiat if a and a.n >= 2]
+    nahdyt = [a for a in asiat if a and a.n >= 3]
     if len(nahdyt) < 0.8 * len(avaimet):
         return False
     keski = sum(a.oikein for a in nahdyt) / len(nahdyt)
-    if keski < 0.85:
+    # Keskiarvon lisäksi yksikään asia ei saa olla selvästi heikko.
+    if keski < 0.85 or min(a.oikein for a in nahdyt) < 0.65:
         return False
     if vaadi_aika:
         ajat = sorted(a.aika_ms for a in nahdyt)
