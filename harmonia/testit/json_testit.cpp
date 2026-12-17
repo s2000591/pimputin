@@ -101,5 +101,47 @@ int main() {
         "asetuksen tyyppi");
     tarkista(aja_json("analysoi_saveljoukko",R"({"schema":1,"savelet":[],"asetukset":{"vieras":true}})")["ok"]==false,
         "tuntematon tunnistusrajoite");
+    const auto palautettu=intervalli_jsonista(intervalli["tulos"]);
+    tarkista(palautettu && jsoniksi(*palautettu)==intervalli["tulos"],"intervallin takaisinluku");
+    tarkista(!intervalli_jsonista(Json::parse(R"({"askelero":0,"puolisavelet":5})")),"mahdoton intervalli");
+    auto ristiriita=intervalli["tulos"];
+    ristiriita["asteet"]=4;
+    tarkista(!intervalli_jsonista(ristiriita),"ristiriitainen intervalli");
+    const auto ryhma=aja_json("analysoi_saveljoukko",R"({"schema":1,"savelet":["C3","E4","Bb4"],"asetukset":{"salli_vajaat":true,"ryhmittele_enharmoniset":true}})");
+    for (const auto* analyysi:{&klusteri,&ryhma}) {
+        if ((*analyysi)["ok"]!=true) { tarkista(false,"analyysipyyntö"); continue; }
+        const auto arvo=saveljoukko_jsonista((*analyysi)["tulos"]);
+        tarkista(arvo && jsoniksi(*arvo)==(*analyysi)["tulos"],"säveljoukon takaisinluku");
+        auto virheellinen=(*analyysi)["tulos"];
+        virheellinen["intervalliluokat"][0]=99;
+        tarkista(!saveljoukko_jsonista(virheellinen),"virheellinen intervallivektori");
+    }
+    if (vajaa["ok"]==true)
+        for (const auto& ehdokas:vajaa["tulos"]) {
+            const auto arvo=sointuehdokas_jsonista(ehdokas);
+            tarkista(arvo && jsoniksi(*arvo)==ehdokas,"sointuehdokkaan takaisinluku");
+            auto virheellinen=ehdokas;
+            virheellinen["pisteet"]=9999;
+            tarkista(!sointuehdokas_jsonista(virheellinen),"ristiriitainen pistesumma");
+            virheellinen=ehdokas;
+            virheellinen["puuttuvat"].push_back({{"aste",1},{"puolisavelet",0},{"poisjatettavissa",true}});
+            tarkista(!sointuehdokas_jsonista(virheellinen),"pohja ei voi puuttua");
+        }
+    if (ehd["ok"]==true && ehd["tulos"].size()==1) {
+        const auto& ehdotus=ehd["tulos"][0];
+        const auto arvo=sointuehdotus_jsonista(ehdotus);
+        tarkista(arvo && jsoniksi(*arvo)==ehdotus,"sointuehdotuksen takaisinluku");
+        auto virheellinen=ehdotus;
+        virheellinen["roolit"][0]["aikapeitto"]="2";
+        tarkista(!sointuehdotus_jsonista(virheellinen),"peitto ylittää nuotin keston");
+        virheellinen=ehdotus;
+        virheellinen["roolit"][0]["sointuaste"]=5;
+        virheellinen["roolit"][0]["rooli"]="kvintti";
+        tarkista(!sointuehdotus_jsonista(virheellinen),"väärä sointuaste");
+    }
+    const auto asetukset=tunnistusasetukset_jsonista(Json::parse(R"({"salli_vajaat":true})"));
+    tarkista(asetukset && jsoniksi(*asetukset)==Json({{"salli_vajaat",true},{"ryhmittele_enharmoniset",false}}),
+        "asetusten takaisinluku");
+    tarkista(!perustelu_jsonista(Json({{"tekija","x"},{"paino","1"}})),"perustelun tyyppi");
     return virheita ? 1 : 0;
 }

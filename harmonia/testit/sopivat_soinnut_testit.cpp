@@ -195,6 +195,26 @@ int main() {
     kokeellinen.mallipainot[static_cast<M>(999)]=1;
     tarkista(sopivat_soinnut(eg,duur,m(0),m(2),kokeellinen).virhe==V::virheellinen_tyyli,"tuntematon painotettu malli");
 
+    // Sama rooli ja kokonaiskesto, eri jako ja syötejärjestys.
+    const std::vector<Nuotti> jaettu{n("E4",m(0),m(1,10)),n("E4",m(1,10),m(2,10)),
+        n("E4",m(3,10),m(3,10)),n("E4",m(6,10),m(4,10))};
+    const std::vector<Nuotti> yksi{n("E4",m(0),m(1))};
+    const auto jako_tulos=sopivat_soinnut(jaettu,duur,m(0),m(1),tyyli,rajoite);
+    const auto yksi_tulos=sopivat_soinnut(yksi,duur,m(0),m(1),tyyli,rajoite);
+    const auto* jaettu_c=etsi(jako_tulos,"C");
+    const auto* yksi_c=etsi(yksi_tulos,"C");
+    tarkista(jaettu_c && yksi_c && jaettu_c->pisteet==yksi_c->pisteet &&
+        jaettu_c->pisteet==1.0,"tarkka roolien kestojen summa");
+    // Kaksi erikseen esitettävää samanaikaista kestoa, summa ei mahdu.
+    const std::vector<Nuotti> isot_nimittajat{n("E4",m(0),m(1,49999)),n("E4",m(0),m(1,50000))};
+    const std::vector<Nuotti> kaanteiset(isot_nimittajat.rbegin(),isot_nimittajat.rend());
+    const auto isot_tulos=sopivat_soinnut(isot_nimittajat,duur,m(0),m(1),tyyli,rajoite);
+    const auto kaanteinen_tulos=sopivat_soinnut(kaanteiset,duur,m(0),m(1),tyyli,rajoite);
+    const auto* isot_c=etsi(isot_tulos,"C");
+    const auto* kaanteinen_c=etsi(kaanteinen_tulos,"C");
+    tarkista(isot_c && kaanteinen_c && isot_c->pisteet>0 &&
+        isot_c->pisteet==kaanteinen_c->pisteet,"kompensoitu varalaskenta ja vakaa järjestys");
+
     if (virheita) std::cerr << virheita << " virhettä\n";
     return virheita ? 1 : 0;
 }

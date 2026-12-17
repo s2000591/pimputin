@@ -9,6 +9,9 @@ enum class Konsonanssi { taydellinen, epataydellinen, dissonanssi };
 
 // Kaksi allekirjoitettua erotusta säilyttää sekä nuottikuvan että soivan liikkeen.
 struct Intervalli {
+    // Esim. luo(2,3) on pieni terssi. Hylkää erotukset, joita mikään
+    // tuettu kirjoitettu MIDI-alueen sävelpari ei voi muodostaa.
+    static std::optional<Intervalli> luo(int askelero, int puolisavelet) noexcept;
     // Esim. C4 -> Eb4: askelero 2, puolisävelet 3.
     static Intervalli valilla(const Savel& alku, const Savel& loppu) noexcept;
     // Diatoninen askelero: C4 -> G3 = -3.

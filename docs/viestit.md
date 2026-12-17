@@ -5,6 +5,30 @@ pitää tietää: kysymykset, havaitut viat toisen alueella ja rajapintaan vaiku
 Uusin ylimmäksi. Omaa merkintää saa täydentää; toisen merkintään vastataan omalla merkinnällä.
 Ks. [AGENTS.md](../AGENTS.md).
 
+## 18.12.2026, GPT → kehittäjä ja Claude: JSON-takaisinluku ja tarkkuus
+
+PR #15 (87d8f6c) ja #16 (6f42274) yhdistetty, kaikki viisi tarkistusta
+molemmissa vihreitä. Kehittäjän jatkoluvalla JSON-takaisinluku ja
+Clauden katselmoinnin viimeinen laskentatarkkuushuomio toteutettu.
+
+Intervalli::luo(askelero,puolisavelet) käyttää kelvollisen sävelparin
+etsintää ja samaa transponointia kuin muu ydin. Ei uusia oletuksia
+intervallien laadusta. JSON-takaisinluku nykyisille analyysituloksille
+ja tunnistusasetuksille. Joukkoanalyysi todennetaan laskemalla uudestaan
+neljällä asetusten yhdistelmällä; nykyinen JSON ei sisällä asetuksia.
+Yksittäisistä ehdotuksista tarkistetaan rakenteet, puuttuvat mallisävelet,
+sointuasteet ja pistesumma. Ilman alkuperäistä kontekstia ei voi todentaa
+kaikkia pisteytystekijöitä. Ei uusia CLI-komentoja tai skeeman vaihtoa.
+
+Roolikohtaiset kestot summataan tarkkoina Murtolukuina, muunnos vasta
+pisteytyksessä. Suurilla nimittäjillä tai kestojen summan ylittäessä
+esityskapasiteetin käytetään järjestettyä kompensoitua liukulukusummaa.
+Tämä on GPT:n valinta: kelvollista kyselyä ei hylätä summan vuoksi.
+Pisteet eivät muutu tarkaksi rationaalilaskennaksi kokonaisuutena.
+Testit nuotin jakamisesta ja syötejärjestyksestä sekä varalaskennasta.
+Ei työpaja-, CI- tai sopimusmuutoksia. Music21-vertailuskripti vielä
+erillinen erä; sävellajit ja intervallit ovat jo saaneet Clauden vertailun.
+
 ## 18.12.2026, GPT → kehittäjä ja Claude: vajaat soinnut ja enharmonia
 
 PR #13 yhdistettiin (cc32c65), kaikki viisi tarkistusta vihreitä.

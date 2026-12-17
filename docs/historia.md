@@ -1,5 +1,14 @@
 # Versiohistoria
 
+## Harmonia v0.0.11: JSON-takaisinluku ja laskentatarkkuus (GPT, 18.12.2026)
+
+- Nykyisten analyysitulosten ja intervallien JSON-takaisinluku.
+  Johdetut kentät, pistesummat ja sointuasteet tarkistetaan.
+- Intervalli::luo hyväksyy vain toteutettavissa olevat erotukset.
+- Tarkat roolikohtaiset kestojen summat, tarvittaessa järjestetty
+  kompensoitu liukulukusumma. Ei muutoksia tyylipainoihin.
+- Uudet kierros-, virhe- ja kestotestit, aiemmat testit ennallaan.
+
 ## Harmonia v0.0.10: valinnainen vajaa tunnistus (GPT, 18.12.2026)
 
 - Täsmällinen tunnistus ennallaan oletuksena. Valinnainen vajaiden sointujen

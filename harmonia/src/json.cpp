@@ -122,6 +122,19 @@ std::optional<std::vector<T>> lue_lista(const J& j,F lue) {
     return tulos;
 }
 
+std::optional<double> aarellinen_luku(const J& j) {
+    if (!j.is_number()) return std::nullopt;
+    const auto arvo=j.get<double>();
+    if (!std::isfinite(arvo)) return std::nullopt;
+    return arvo;
+}
+
+bool pisteet_tasmaavat(double pisteet,const std::vector<Perustelu>& perustelut) {
+    double summa=0;
+    for (const auto& perustelu:perustelut) summa+=perustelu.paino;
+    return std::isfinite(summa) && summa==pisteet;
+}
+
 std::string_view roolinimi(R r) {
     switch(r) {
         case R::pohja:return "pohja";
@@ -142,20 +155,10 @@ J kasittele(std::string_view toiminto,const J& j) {
         if (!kentat(j,{"schema","savelet","asetukset"}) || !j.contains("savelet")) return syotevirhe();
         const auto s=lue_lista<Savel>(j["savelet"],savel_jsonista);
         if (!s) return syotevirhe();
-        Tunnistusasetukset asetukset;
-        if (j.contains("asetukset")) {
-            const auto& a=j["asetukset"];
-            if (!kentat(a,{"salli_vajaat","ryhmittele_enharmoniset"})) return syotevirhe();
-            for (const auto& [avain,kohde]:std::initializer_list<std::pair<const char*,bool*>>{
-                    {"salli_vajaat",&asetukset.salli_vajaat},
-                    {"ryhmittele_enharmoniset",&asetukset.ryhmittele_enharmoniset}}) {
-                if (!a.contains(avain)) continue;
-                if (!a[avain].is_boolean()) return syotevirhe();
-                *kohde=a[avain].get<bool>();
-            }
-        }
-        if (toiminto=="tunnista_sointu") return onnistui(lista(tunnista_sointu(*s,asetukset)));
-        return onnistui(jsoniksi(analysoi_saveljoukko(*s,asetukset)));
+        const auto asetukset=tunnistusasetukset_jsonista(j.value("asetukset",J::object()));
+        if (!asetukset) return syotevirhe();
+        if (toiminto=="tunnista_sointu") return onnistui(lista(tunnista_sointu(*s,*asetukset)));
+        return onnistui(jsoniksi(analysoi_saveljoukko(*s,*asetukset)));
     }
     if (toiminto=="sopivat_soinnut") {
         if (!kentat(j,{"schema","melodia","savellaji","alku","kesto","tyyli","rajoitteet"})
@@ -334,6 +337,156 @@ std::optional<Sointurajoitteet> rajoitteet_jsonista(const Json& j) {
         t.enintaan=static_cast<std::size_t>(*n);
     }
     return t;
+}
+
+std::optional<Tunnistusasetukset> tunnistusasetukset_jsonista(const Json& j) {
+    if (!kentat(j,{"salli_vajaat","ryhmittele_enharmoniset"})) return std::nullopt;
+    Tunnistusasetukset asetukset;
+    for (const auto& [avain,kohde]:std::initializer_list<std::pair<const char*,bool*>>{
+        {"salli_vajaat",&asetukset.salli_vajaat},
+        {"ryhmittele_enharmoniset",&asetukset.ryhmittele_enharmoniset}}) {
+        if (!j.contains(avain)) continue;
+        if (!j[avain].is_boolean()) return std::nullopt;
+        *kohde=j[avain].get<bool>();
+    }
+    return asetukset;
+}
+Json jsoniksi(const Tunnistusasetukset& a) {
+    return {{"salli_vajaat",a.salli_vajaat},{"ryhmittele_enharmoniset",a.ryhmittele_enharmoniset}};
+}
+
+std::optional<Intervalli> intervalli_jsonista(const Json& j) {
+    if (!kentat(j,{"askelero","puolisavelet","asteet","poikkeama","kertaluku","laatu","nimi","konsonanssi"})
+        || !j.contains("askelero") || !j.contains("puolisavelet")) return std::nullopt;
+    const auto askel=kokonaisluku(j["askelero"]), puolisa=kokonaisluku(j["puolisavelet"]);
+    if (!askel || !puolisa) return std::nullopt;
+    const auto arvo=Intervalli::luo(*askel,*puolisa);
+    if (!arvo) return std::nullopt;
+    const auto odotettu=jsoniksi(*arvo);
+    for (const auto* avain:{"asteet","poikkeama","kertaluku"})
+        if (j.contains(avain) && !kokonaisluku(j[avain])) return std::nullopt;
+    for (auto i=j.begin();i!=j.end();++i)
+        if (i.value()!=odotettu[i.key()]) return std::nullopt;
+    return arvo;
+}
+
+std::optional<Perustelu> perustelu_jsonista(const Json& j) {
+    if (!kentat(j,{"tekija","paino"}) || j.size()!=2) return std::nullopt;
+    const auto tekija=teksti(j["tekija"]);
+    const auto paino=aarellinen_luku(j["paino"]);
+    if (!tekija || !paino) return std::nullopt;
+    return Perustelu{*tekija,*paino};
+}
+
+std::optional<Sointuehdokas> sointuehdokas_jsonista(const Json& j) {
+    if (!kentat(j,{"sointu","pisteet","perustelut","kirjoitusasu_tasmaa","puuttuvat"}) ||
+        j.size()!=5 || !j["kirjoitusasu_tasmaa"].is_boolean() || !j["puuttuvat"].is_array())
+        return std::nullopt;
+    const auto sointu=sointu_jsonista(j["sointu"]);
+    const auto pisteet=aarellinen_luku(j["pisteet"]);
+    const auto perustelut=lue_lista<Perustelu>(j["perustelut"],perustelu_jsonista);
+    if (!sointu || !pisteet || !perustelut || !pisteet_tasmaavat(*pisteet,*perustelut)) return std::nullopt;
+    const auto rakenne=sointumallin_tiedot(sointu->malli())->savelet();
+    std::vector<Sointusavel> puuttuvat;
+    std::size_t seuraava=0;
+    for (const auto& osa:j["puuttuvat"]) {
+        if (!kentat(osa,{"aste","puolisavelet","poisjatettavissa"}) || osa.size()!=3 ||
+            !osa["poisjatettavissa"].is_boolean() || !osa["poisjatettavissa"].get<bool>()) return std::nullopt;
+        const auto aste=kokonaisluku(osa["aste"]), puolis=kokonaisluku(osa["puolisavelet"]);
+        if (!aste || !puolis) return std::nullopt;
+        const Sointusavel haluttu{*aste,*puolis,true};
+        // Mallin järjestys ja yksilöllisyys; ei puuttuvaa pakollista säveltä.
+        while (seuraava<rakenne.size() && rakenne[seuraava]!=haluttu) ++seuraava;
+        if (seuraava==rakenne.size()) return std::nullopt;
+        puuttuvat.push_back(rakenne[seuraava++]);
+    }
+    if (!puuttuvat.empty() && rakenne.size()-puuttuvat.size()<3) return std::nullopt;
+    // Todellisen basson pitää olla soivassa osassa, jos se on annettu.
+    if (const auto basso=sointu->basso()) {
+        const auto kaannos=sointu->kaannos();
+        if (!kaannos) return std::nullopt;
+        const auto osa=rakenne[static_cast<std::size_t>(*kaannos)];
+        if (std::find(puuttuvat.begin(),puuttuvat.end(),osa)!=puuttuvat.end()) return std::nullopt;
+    }
+    return Sointuehdokas{*sointu,*pisteet,*perustelut,j["kirjoitusasu_tasmaa"].get<bool>(),puuttuvat};
+}
+
+std::optional<Saveljoukko> saveljoukko_jsonista(const Json& j) {
+    if (!kentat(j,{"savelet","savelluokkajoukko","basso","intervalliluokat","vaihtoehdot"}) || j.size()!=5)
+        return std::nullopt;
+    const auto savelet=lue_lista<Savel>(j["savelet"],savel_jsonista);
+    if (!savelet || !kokonaisluku(j["savelluokkajoukko"]) ||
+        !j["intervalliluokat"].is_array() || j["intervalliluokat"].size()!=6 ||
+        !j["vaihtoehdot"].is_array()) return std::nullopt;
+    for (const auto& osa:j["intervalliluokat"]) if (!kokonaisluku(osa)) return std::nullopt;
+    // Analyysituloksen asetukset eivät ole osa aiempaa JSON-muotoa.
+    // Kokeillaan neljä tuettua asetusta ja hyväksytään vain oikea analyysi.
+    for (bool vajaat:{false,true})
+        for (bool ryhmittely:{false,true}) {
+            auto arvo=analysoi_saveljoukko(*savelet,{vajaat,ryhmittely});
+            if (jsoniksi(arvo)==j) {
+                for (const auto& ehdokas:j["vaihtoehdot"])
+                    if (!sointuehdokas_jsonista(ehdokas)) return std::nullopt;
+                return arvo;
+            }
+        }
+    return std::nullopt;
+}
+
+std::optional<NuotinRooli> nuotinrooli_jsonista(const Json& j) {
+    if (!kentat(j,{"nuotti","aikapeitto","rooli","sointuaste","kirjoitusasu_tasmaa"}) ||
+        j.size()!=5 || !j["kirjoitusasu_tasmaa"].is_boolean()) return std::nullopt;
+    const auto nuotti=nuotti_jsonista(j["nuotti"]);
+    const auto peitto=murtoluku_jsonista(j["aikapeitto"]);
+    const auto nimiarvo=teksti(j["rooli"]);
+    if (!nuotti || !peitto || *peitto<=Murtoluku{} || *peitto>nuotti->kesto() || !nimiarvo)
+        return std::nullopt;
+    const bool tasmaa=j["kirjoitusasu_tasmaa"].get<bool>();
+    std::optional<int> aste;
+    if (!j["sointuaste"].is_null()) {
+        aste=kokonaisluku(j["sointuaste"]);
+        if (!aste) return std::nullopt;
+    }
+    R rooli=R::mahdollinen_hajasavel;
+    if (!aste) {
+        if (tasmaa) return std::nullopt;
+    } else {
+        switch (*aste) {
+            case 1:rooli=R::pohja;break;
+            case 3:rooli=R::terssi;break;
+            case 5:rooli=R::kvintti;break;
+            case 2:case 4:case 6:case 7:case 9:case 11:case 13:rooli=R::lisasavel;break;
+            default:return std::nullopt;
+        }
+    }
+    if (*nimiarvo!=roolinimi(rooli)) return std::nullopt;
+    return NuotinRooli{*nuotti,*peitto,rooli,aste,tasmaa};
+}
+
+std::optional<Sointuehdotus> sointuehdotus_jsonista(const Json& j) {
+    if (!kentat(j,{"sointu","pisteet","perustelut","roolit"}) || j.size()!=4) return std::nullopt;
+    const auto sointu=sointu_jsonista(j["sointu"]);
+    const auto pisteet=aarellinen_luku(j["pisteet"]);
+    const auto perustelut=lue_lista<Perustelu>(j["perustelut"],perustelu_jsonista);
+    const auto roolit=lue_lista<NuotinRooli>(j["roolit"],nuotinrooli_jsonista);
+    if (!sointu || !pisteet || !perustelut || !roolit || roolit->empty() ||
+        !pisteet_tasmaavat(*pisteet,*perustelut)) return std::nullopt;
+    const auto rakenne=sointumallin_tiedot(sointu->malli())->savelet();
+    const auto savelet=sointu->savelluokat();
+    for (const auto& rooli:*roolit) {
+        const auto luokka=rooli.nuotti.savel().kirjoitettu_savelluokka();
+        std::optional<int> aste;
+        bool tasmaa=false;
+        for (std::size_t i=0;i<savelet.size();++i)
+            if (savelet[i].numero()==luokka.numero()) {
+                aste=rakenne[i].aste;
+                tasmaa=savelet[i]==luokka;
+                break;
+            }
+        if (rooli.sointuaste!=aste || rooli.kirjoitusasu_tasmaa!=tasmaa) return std::nullopt;
+    }
+    // Alkuperäisen kyselyvälin ja tyylin puuttuessa pisteitä ei lasketa uudestaan.
+    return Sointuehdotus{*sointu,*pisteet,*perustelut,*roolit};
 }
 
 Json jsoniksi(const Savel& a) { return a.nimi(); }
