@@ -24,9 +24,11 @@ QString tutorteksti(const Kappale &k)
     rivit << QStringLiteral("I am studying harmonisation with my own melody. Below is the melody and "
                             "my harmonisations of it. Please compare the versions: what each chord does "
                             "to the melody note above it, where the versions differ and what that changes "
-                            "in the direction and tension of the phrase. Suggest one or two alternatives "
-                            "worth trying. I decide what a chord feels like to me; describe mechanisms "
-                            "rather than fixed emotions. Positions are bar.beat in 4/4.")
+                            "in the direction and tension of the phrase. Act as a teacher, not a composer: "
+                            "do not write chords, melodies or progressions for me and do not offer "
+                            "alternatives unless I ask for them. If something is worth exploring, ask me "
+                            "a question or give a hint instead. I decide what a chord feels like to me; "
+                            "describe mechanisms rather than fixed emotions. Positions are bar.beat in 4/4.")
           << QString()
           << QStringLiteral("Piece: %1").arg(k.nimi)
           << QStringLiteral("Key: %1 %2   Tempo: %3 BPM   Bars: %4")
