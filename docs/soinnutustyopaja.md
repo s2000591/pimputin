@@ -138,6 +138,31 @@ GPT ei ole saanut lupaa aloittaa; rajapinnat sovitaan ensin (kehittäjä 17.12.2
 oman alueen muutokset saa yhdistää itse vihreillä testeillä, ja ensimmäinen osa on sävel,
 intervalli, sointu, soinnun tunnistus ja melodiaan sopivien sointujen haku.
 
+## Veto ja pitkät linjat (keskustelu 1.1.2027)
+
+**Ei toteutuslupaa.** Kehittäjä piti kahta näkymää mahdollisena ideana harmonian opetteluun, mutta
+ei sävellysohjelmaan: "sävellysoftaan se olisi liikaa apuja". Loimeen näitä ei siis tehdä.
+
+Lähtökohta oli kysymys, millainen näkymä kertoisi musiikista enemmän kuin piano roll ja tracker.
+Sävelkello (12 säveltä ympyrässä) hylättiin: se näyttää vain sen, minkä sointujen
+puoliaskelnumerot (duuri `047`, molli `037`) kertovat kehittäjälle muutenkin. Jäljelle jäi kaksi
+asiaa, jotka eivät näy numeroista:
+
+- **Veto:** jokaisen soinnun kohdalla pieni merkki siitä, lepääkö sointu, liikkuuko se vai
+  vaatiiko se jatkoa. Sama sointu voi olla koti yhdessä kappaleessa ja kynnys toisessa.
+- **Pitkät linjat:** basso ja ylin ääni koko pätkän mitalta kahtena viivana. Niistä näkee,
+  kulkevatko äänet jonnekin vai pyörivätkö ne paikallaan.
+
+Clauden tarkennukset (kehittäjä voi poistaa):
+
+- Merkit näytetään vasta, kun oma ratkaisu on tehty. Ensin ohjelma kysyy: "Mihin tämä sointu
+  sinusta haluaa?" Tarkoitus on harjoittaa korvaa, ja lopulta merkkejä ei tarvita.
+- Veto riippuu tyylistä, joten ohjelma sanoo "yllättävää" eikä "väärin". Koetapaus on kehittäjän
+  ensimmäinen Loimella tekemä kuvio, jossa Em vaihtuu Cm:ksi: G pysyy (0), B nousee C:hen (1) ja
+  E laskee Eb:hen (1). Klassisen satsin säännöillä arvio voisi olla moite, vaikka siirto on tarkoituksellinen.
+- Avoin: kuka arvioi vedon? Harmoniaydin voisi laskea sen sävellajista ja tyylistä, tai tutor voisi
+  sanallistaa sen. Jos ydin laskee sen, asia sovitaan ensin GPT:n kanssa.
+
 ## Avoimet kysymykset
 
 - Seuraako kehittäjä jotain oppikirjaa tai kurssia? Tutor kannattaa rakentaa sen järjestyksen ympärille.
